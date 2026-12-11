@@ -45,33 +45,35 @@ def api(path, **params):
     r = requests.get(f"{API}/{path}", params=params, headers=UA, timeout=60); r.raise_for_status(); return r.json()
 
 # ---------- choosing data ----------
-def find_cadence(rng, tries=25):
-    """Pick a random nearby star with a GBT ON/OFF cadence of hi-res files."""
-    targets = [t for t in api("list-targets") if re.fullmatch(r"HIP\d+", t or "")]
-    for _ in range(tries):
-        tgt = rng.choice(targets)
-        try: files = api("query-files", target="!" + tgt, telescopes="GBT", **{"file-types": "HDF5"}, limit=50).get("data", [])
-        except Exception: continue
-        hi = [f for f in files if f["url"].endswith(".gpuspec.0000.h5")]
-        if not hi: continue
-        f = rng.choice(hi); d = f["url"].rsplit("/", 1)[0] + "/"
+def find_cadence(rng, done=(), tries=40):
+    """Pick a nearby star (L-band first) that has a full GBT ON/OFF cadence of hi-res files."""
+    pool = []
+    for d in "123456789":
+        try:
+            fs = api("query-files", target=f"HIP{d}%", telescopes="GBT", **{"file-types": "HDF5"}, limit=500).get("data", [])
+            pool += [f for f in fs if f["url"].endswith(".gpuspec.0000.h5") and f["target"] not in done]
+        except Exception as e:
+            print("query fail", d, e)
+    print("pool of hi-res files:", len(pool), flush=True)
+    lband = [f for f in pool if f.get("center_freq", 0) < 2000]
+    rng.shuffle(lband); rest = [f for f in pool if f not in lband]; rng.shuffle(rest)
+    for f in (lband + rest)[:tries]:
+        tgt = f["target"]; d = f["url"].rsplit("/", 1)[0] + "/"
         try: html = requests.get(d, headers=UA, timeout=60).text
         except Exception: continue
         m = re.search(r"guppi_(\d+)_(\d+)_" + re.escape(tgt) + r"_(\d{4})\.gpuspec\.0000\.h5", f["url"])
         if not m: continue
         mjd = m.group(1)
-        names = sorted(set(re.findall(r'href="([^"]*guppi_' + mjd + r'_\d+_[^"_]+_\d{4}\.gpuspec\.0000\.h5)"', html)),
-                       key=lambda n: int(re.search(r"_(\d{4})\.gpuspec", n).group(1)))
+        names = set(re.findall(r'href="([^"]*guppi_' + mjd + r'_\d+_[^"_]+_\d{4}\.gpuspec\.0000\.h5)"', html))
         names = [n.rsplit("/", 1)[-1] for n in names]
-        scans = [(int(re.search(r"_(\d{4})\.gpuspec", n).group(1)), re.search(r"guppi_\d+_\d+_(.+)_\d{4}\.gpuspec", n).group(1), n) for n in names]
-        ons = [s for s in scans if s[1] == tgt]
+        scans = sorted((int(re.search(r"_(\d{4})\.gpuspec", n).group(1)), re.search(r"guppi_\d+_\d+_(.+)_\d{4}\.gpuspec", n).group(1), n) for n in names)
         cad = []
-        for s in ons:
-            off = next((o for o in scans if o[0] == s[0] + 1 and o[1] != tgt), None)
-            if off: cad += [(d + s[2], "ON"), (d + off[2], "OFF")]
+        for s_ in [s_ for s_ in scans if s_[1] == tgt]:
+            off = next((o for o in scans if o[0] == s_[0] + 1 and o[1] != tgt), None)
+            if off: cad += [(d + s_[2], "ON"), (d + off[2], "OFF")]
             if len(cad) == 6: break
         if len(cad) == 6:
-            return {"target": tgt, "utc": f.get("utc"), "files": cad, "next_chunk": 0, "ra": f.get("ra"), "dec": f.get("decl")}
+            return {"target": tgt, "utc": f.get("utc"), "files": cad, "ra": f.get("ra"), "dec": f.get("decl"), "band_mhz": f.get("center_freq")}
     return None
 
 # ---------- reading + search ----------
@@ -195,7 +197,7 @@ def main():
     a = ap.parse_args(); t0 = time.time(); rng = random.Random(a.seed)
     state = load(STATE, {"cadence": None, "done": []}); runs = load(RUNS, [])
     if not state.get("cadence"):
-        state["cadence"] = find_cadence(rng)
+        state["cadence"] = find_cadence(rng, done={x["target"] for x in state.get("done", [])})
         if not state["cadence"]: raise SystemExit("No cadence found today (archive unreachable?)")
     cad = state["cadence"]; on1 = cad["files"][0][0]
     h1 = header(dataset(on1))
