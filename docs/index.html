@@ -50,7 +50,7 @@ a{color:inherit}
 
 <section class="band">
   <h2>Aaj ke sabse ooche hits</h2>
-  <table class="stack"><thead><tr><th>Freq (MHz)</th><th>SNR</th><th>Drift (Hz/s)</th><th>Faisla</th><th class="r">Surity</th></tr></thead><tbody id="hits"></tbody></table>
+  <table class="stack"><thead><tr><th>Freq (MHz)</th><th>SNR</th><th>Drift (Hz/s)</th><th>Faisla</th><th>Decoder (andar ka pattern)</th><th class="r">Surity</th></tr></thead><tbody id="hits"></tbody></table>
 </section>
 
 <section class="band">
@@ -59,7 +59,10 @@ a{color:inherit}
 </section>
 
 <section class="band">
-  <h2>Surity ka matlab</h2>
+  <h2>Message kaise nikalta hai</h2>
+  <p>Har shak wale signal ki taakat ko samay ke saath (ek scan me 16 baar, har ~18 second pe) padha jaata hai. Taakat oonchi ho toh 1, neechi ho toh 0. Candidate signal me teeno ON scans milakar 48 bits tak bante hain. Paas me usi drift wale aur tones hon, toh unki doori ko numbers me badla jaata hai. Ye bits aur numbers apne aap decoder me jaate hain (Human-code: Binary, Morse, Caesar wagairah. Alien/maths: primes, ginti, picture grid).</p>
+  <p class="small">Seema: is data me sabse chhota time step ~18 second ka hai, isliye sirf bahut dheere badalne wala message hi padha ja sakta hai. Tez message ke liye raw voltage data chahiye, jo bahut bada hota hai.</p>
+  <h2 style="margin-top:28px">Surity ka matlab</h2>
   <ul>
     <li><b>0–10%:</b> Insaani signal (GPS, satellite, mobile, ya Earth ke saath ruka hua signal) ya OFF scan me bhi mila.</li>
     <li><b>10–40%:</b> Signal mila, lekin sirf ek scan me. Shayad noise ya chalta-phirta interference.</li>
@@ -82,10 +85,11 @@ fetch('data/runs.json?'+Date.now()).then(r=>r.json()).then(R=>{
   $('verdict').textContent=L.verdict;
   $('what').textContent=`Taara ${L.target} · ${L.mhz} MHz scan · ${L.hits} hits · progress ${L.progress} coarse channels`;
   if(L.candidates)$('hero').classList.add('alert');
+  if(L.message){$('verdict').textContent='SECRET MESSAGE? '+(L.message.title||'')+': '+(L.message.text||'');$('what').textContent='Layers: '+(L.message.path||[]).join(' > ')+' · raw: '+(L.message.payload||'');}
   const tot=R.reduce((a,r)=>({mhz:a.mhz+r.mhz,hits:a.hits+r.hits,cand:a.cand+r.candidates,days:a.days+1}),{mhz:0,hits:0,cand:0,days:0});
   const stars=new Set(R.map(r=>r.target)).size;
   $('stats').innerHTML=[['Din chala',tot.days],['Taare',stars],['MHz scan kiye',tot.mhz.toFixed(0)],['Kul hits',tot.hits],['Candidates',tot.cand]].map(([k,v])=>`<div class="st"><b>${esc(v)}</b><span class="small">${esc(k)}</span></div>`).join('');
-  $('hits').innerHTML=(L.top||[]).length?L.top.map(h=>{const s=ST[h.status]||[h.status,''];return `<tr><td data-l="Freq">${esc(h.freq_mhz)}</td><td data-l="SNR">${esc(h.snr)}</td><td data-l="Drift">${esc(h.drift)}</td><td data-l="Faisla"><span class="pill ${s[1]}">${esc(s[0])}</span> <span class="small">${esc(h.why||'')}</span></td><td class="r" data-l="Surity">${esc(h.surity)}%</td></tr>`}).join(''):'<tr><td colspan="5" class="small">Is run me 10σ se upar koi signal nahi mila.</td></tr>';
+  $('hits').innerHTML=(L.top||[]).length?L.top.map(h=>{const s=ST[h.status]||[h.status,''];return `<tr><td data-l="Freq">${esc(h.freq_mhz)}</td><td data-l="SNR">${esc(h.snr)}</td><td data-l="Drift">${esc(h.drift)}</td><td data-l="Faisla"><span class="pill ${s[1]}">${esc(s[0])}</span> <span class="small">${esc(h.why||'')}</span></td><td data-l="Decoder">${h.decode?`<code>${esc((h.decode.payload||'').slice(0,48))}</code><br><span class="small">${esc(h.decode.title)} · ${esc(h.decode.surity)}%</span>`:'<span class="small">—</span>'}</td><td class="r" data-l="Surity">${esc(h.surity)}%</td></tr>`}).join(''):'<tr><td colspan="6" class="small">Is run me 10σ se upar koi signal nahi mila.</td></tr>';
   $('runs').innerHTML=R.slice().reverse().map(r=>`<tr><td data-l="Din">${esc(r.date.slice(0,10))}</td><td data-l="Taara">${esc(r.target)}</td><td data-l="MHz">${esc(r.mhz)}</td><td data-l="Hits">${esc(r.hits)}</td><td data-l="Faisla"><span class="pill ${r.candidates?'c':'ok'}">${esc(r.verdict)}</span></td><td class="r" data-l="Surity">${esc(r.surity)}%</td></tr>`).join('');
 }).catch(()=>{$('verdict').textContent='Results file abhi nahi mili';});
 }

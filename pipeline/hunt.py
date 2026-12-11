@@ -151,6 +151,43 @@ def check_cadence(cad, c, hit, h1):
         if best > SNR_CHECK: seen[kind] += 1
     return seen, detail
 
+
+# ---------- message extraction (for the decoder) ----------
+def track(y, i, d):
+    """Power along the drift path of a hit, one value per time step (max of +-1 channel)."""
+    nt, n = y.shape; v = []
+    for t in range(nt):
+        j = i + d * t; lo, hi = max(0, j - 1), min(n, j + 2)
+        v.append(float(y[t, lo:hi].max()) if hi > lo else 0.0)
+    return v
+
+def to_bits(v):
+    if not v: return ""
+    lo, hi = min(v), max(v)
+    if hi - lo <= 0: return "0" * len(v)
+    th = lo + (hi - lo) / 2
+    return "".join("1" if x > th else "0" for x in v)
+
+def comb_numbers(i, d, pk, h):
+    """Other tones near this one with the same drift: their spacing as small whole numbers."""
+    near = sorted(j for j, s, dd in pk if abs(dd - d) <= 1 and abs(j - i) < 72000)
+    if len(near) < 3: return []
+    offs = [j - near[0] for j in near]; g = 0
+    import math
+    for o in offs[1:]: g = math.gcd(g, o)
+    return [o // g for o in offs] if g > 3 else []
+
+def run_decoder(items):
+    """Pass extracted payloads through the Human-code + Alien/maths engine (node)."""
+    import subprocess
+    if not items: return {}
+    try:
+        r = subprocess.run(["node", os.path.join(ROOT, "tools", "decode.js")], input=json.dumps(items),
+                           capture_output=True, text=True, timeout=600)
+        return {o["id"]: o["best"] for o in json.loads(r.stdout or "[]")}
+    except Exception as e:
+        print("decoder failed", e); return {}
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--minutes", type=float, default=25); ap.add_argument("--seed", type=int, default=None)
     a = ap.parse_args(); t0 = time.time(); rng = random.Random(a.seed)
@@ -175,7 +212,8 @@ def main():
         dense = len(pk) > 40
         for i, s, d in sorted(pk, key=lambda p: -p[1])[:25]:
             f = freq_of(h, c, i); drift = d * h["foff"] * 1e6 / h["tsamp"]
-            hit = {"freq_mhz": round(f, 6), "snr": round(s, 1), "drift": round(drift, 3), "chunk": c}
+            hit = {"freq_mhz": round(f, 6), "snr": round(s, 1), "drift": round(drift, 3), "chunk": c,
+                   "bits": to_bits(track(x, i, d)), "comb": comb_numbers(i, d, pk, h), "_i": i, "_d": d}
             band = rfi_band(f)
             if band: hit["status"], hit["why"] = "rfi-band", band
             elif d == 0: hit["status"], hit["why"] = "zero-drift", "Earth ke saath ruka hua signal = insaani"
@@ -188,6 +226,33 @@ def main():
             hit["surity"] = score(hit); hits.append(hit)
         del x, snr, bd
         print(f"chunk {c} {freq_of(h, c, CH // 2):.2f} MHz peaks={len(pk)} t={time.time()-t0:.0f}s", flush=True)
+    for hh in hits:
+        if hh["status"] == "candidate":            # add the other two ON scans: up to 48 bits
+            more = ""
+            for url, kind in cad["files"][2::2]:
+                try:
+                    x2, h2 = read_chunk(url, hh["chunk"]); dedoppler(x2, h2["foff"] * 1e6, h2["tsamp"])
+                    dt_s = (h2["tstart"] - h1["tstart"]) * 86400.0
+                    f_exp = hh["freq_mhz"] + hh["drift"] * dt_s / 1e6
+                    j = int(round((f_exp - h2["fch1"]) / h2["foff"])) - hh["chunk"] * CH
+                    lo, hi = max(0, j - 300), min(CH, j + 301)
+                    j = lo + int(np.argmax(x2[:, lo:hi].sum(0))) if hi > lo else j
+                    more += to_bits(track(x2, j, hh["_d"])); del x2
+                except Exception as e: print("track fail", e)
+            hh["bits"] += more
+    items = []
+    for k, hh in enumerate(hits):
+        if hh["status"] in ("candidate", "not-repeated") or hh["surity"] >= 15:
+            pl = [hh["bits"]] + ([" ".join(map(str, hh["comb"]))] if hh["comb"] else [])
+            items.append({"id": k, "payloads": pl})
+    dec = run_decoder(items)
+    message = None
+    for k, hh in enumerate(hits):
+        hh.pop("_i", None); hh.pop("_d", None)
+        if k in dec and dec[k]:
+            hh["decode"] = dec[k]
+            if hh["status"] == "candidate" and dec[k]["surity"] >= 60 and (not message or dec[k]["surity"] > message["surity"]):
+                message = {**dec[k], "freq_mhz": hh["freq_mhz"]}
     cand = [h for h in hits if h["status"] == "candidate"]
     best = max([h["surity"] for h in hits], default=0)
     run = {"date": dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"), "target": cad["target"], "obs_utc": cad.get("utc"),
@@ -195,7 +260,7 @@ def main():
            "progress": f"{len(cad['chunks_done'])}/{nco}", "hits": len(hits), "candidates": len(cand), "surity": best,
            "verdict": "CANDIDATE: cadence test paas" if cand else ("Sirf insaani interference / noise" if hits else "Kuch nahi mila"),
            "top": sorted(hits, key=lambda h: -h["surity"])[:15], "files": [u.rsplit('/', 1)[-1] for u, _ in cad["files"]],
-           "seconds": int(time.time() - t0)}
+           "seconds": int(time.time() - t0), "message": message, "decoded": len(dec)}
     runs.append(run); save(RUNS, runs[-400:])
     if len(cad["chunks_done"]) >= nco:
         state["done"].append({"target": cad["target"], "finished": run["date"]}); state["cadence"] = None
@@ -204,6 +269,8 @@ def main():
         lines = [f"# Candidate signal: {cad['target']}", "", f"Surity: **{max(h['surity'] for h in cand)}%**", "",
                  "| Freq (MHz) | SNR | Drift (Hz/s) | Cadence (ON/OFF SNR) |", "|---|---|---|---|"]
         lines += [f"| {h['freq_mhz']} | {h['snr']} | {h['drift']} | {h.get('cadence')} |" for h in cand]
+        if message:
+            lines += ["", f"## Decoder ne message jaisa kuch nikala ({message['surity']}% surity)", "", f"- Branch: {message['branch']}", f"- Nateeja: {message['title']} {message['text']}", f"- Layers: {' > '.join(message['path'])}", f"- Raw bits/numbers: `{message['payload']}`"]
         lines += ["", "Ye abhi sirf ek candidate hai. Pehle Breakthrough Listen ke published RFI/candidate lists se milao.", f"Files: {', '.join(run['files'])}"]
         with open(ALERT, "w") as f: f.write("\n".join(lines))
     print(json.dumps({k: run[k] for k in ("target", "chunks", "mhz", "hits", "candidates", "surity", "verdict")}))
