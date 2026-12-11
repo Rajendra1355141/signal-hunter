@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi-Latn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -36,16 +36,17 @@ label.ghost{display:inline-flex;align-items:center;min-height:44px;border-radius
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 </style>
 <section class="band">
+  <p style="margin:0 0 8px"><a href="../" style="color:inherit">← Back to Signal Hunter</a></p>
   <h1>Signal decoder</h1>
-  <p class="small" style="margin:8px 0 16px">Kuch bhi paste karo ya file daalo: text, binary, numbers, Morse, spectrum CSV, ya audio. System dono branch (Human-code aur Alien/maths) khud chalayega. Sab kuch tumhare phone pe hi chalta hai, data kahin nahi jaata.</p>
-  <textarea id="inp" aria-label="Signal ya message" placeholder="Yahan paste karo… jaise 01001000 01001001  ya  2 3 5 7 11  ya  6EQUJ5"></textarea>
+  <p class="small" style="margin:8px 0 16px">Paste anything or add a file: text, binary, numbers, Morse, spectrum CSV or audio. Both branches (Human-code and Alien/maths) run automatically. Everything runs on your phone; your data goes nowhere.</p>
+  <textarea id="inp" aria-label="Signal or message" placeholder="Paste here… e.g. 01001000 01001001  or  2 3 5 7 11  or  6EQUJ5"></textarea>
   <div class="row">
-    <button class="go" id="run">Analyze karo</button>
-    <label class="ghost" for="file">File daalo (SALSA csv, txt, wav)</label><input type="file" id="file" multiple accept=".txt,.csv,.dat,.wav,.mp3,.m4a,.ogg,text/*,audio/*">
-    <button class="ghost" id="clear">Saaf karo</button>
+    <button class="go" id="run">Analyze</button>
+    <label class="ghost" for="file">Add file (SALSA csv, txt, wav)</label><input type="file" id="file" multiple accept=".txt,.csv,.dat,.wav,.mp3,.m4a,.ogg,text/*,audio/*">
+    <button class="ghost" id="clear">Clear</button>
     <span class="small" id="status" role="status"></span>
   </div>
-  <p class="small" style="margin:14px 0 4px">Test ke liye examples (6EQUJ5 aur Arecibo asli hain, baaki test data):</p>
+  <p class="small" style="margin:14px 0 4px">Examples to try (6EQUJ5 and Arecibo are real, the rest are test data):</p>
   <div class="row" id="exs" style="margin-top:4px"></div>
 </section>
 
@@ -69,7 +70,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
       <div class="path" id="vpath"></div>
       <div class="meter" aria-hidden="true"><i id="vbar" style="width:0"></i></div>
       <p style="margin:12px 0 0;font-size:14px" id="vnote"></p>
-      <div class="row"><button class="go" id="save" style="background:#0b0b0b;color:#fff">Aaj ke log me save karo</button></div>
+      <div class="row"><button class="go" id="save" style="background:#0b0b0b;color:#fff">Save to today's log</button></div>
     </div>
   </div>
 </section>
@@ -100,8 +101,8 @@ canvas#grid{image-rendering:pixelated;display:block;max-width:100%;margin-top:10
 .gw button.on{background:var(--ink);color:var(--bg)}
 </style>
 <section class="band" id="extras" hidden>
-  <div id="gridBox" hidden><h2>Picture grid</h2><p class="small">Bits ko alag-alag chaudai (width) me lagakar dekho. Sabse upar wali width ka structure score sabse zyada hai.</p><div class="gw" id="gws"></div><canvas id="grid"></canvas></div>
-  <div id="specBox" hidden><h2>Spectrum</h2><div class="fig"><svg id="spec" role="img" aria-label="Spectrum chart"></svg></div><p class="small">Kaali line power hai, aur dashed line noise ka median. Har peak pe uska σ (sigma) likha hai.</p></div>
+  <div id="gridBox" hidden><h2>Picture grid</h2><p class="small">The bits laid out at different widths. The first width has the strongest structure.</p><div class="gw" id="gws"></div><canvas id="grid"></canvas></div>
+  <div id="specBox" hidden><h2>Spectrum</h2><div class="fig"><svg id="spec" role="img" aria-label="Spectrum chart"></svg></div><p class="small">The solid line is power, the dashed line is the noise level. Each peak shows its σ (sigma).</p></div>
   <div id="wowBox" hidden><h2>Intensity profile</h2><div class="fig"><svg id="wow" role="img" aria-label="Intensity bars"></svg></div></div>
 </section>
 
@@ -112,21 +113,21 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 
 <style>.lv{display:block;width:100%;height:300px}</style>
 <section class="band" id="scanBand" hidden>
-  <h2>Galaxy scan (tumhara apna map)</h2>
-  <p class="small">Har SALSA file apne aap yahan judti hai. Har dot ek gas ka baadal hai: x-axis pe aasmaan me disha (galactic longitude), y-axis pe uski speed. Saari files milkar galaxy ki arms ka naksha banati hain.</p>
+  <h2>Galaxy scan (your own map)</h2>
+  <p class="small">Every SALSA file is added here automatically. Each dot is a gas cloud: x-axis is the direction in the sky (galactic longitude), y-axis is its speed. Together the files map the arms of our galaxy.</p>
   <div class="fig"><svg class="lv" id="lv" role="img" aria-label="Longitude velocity map"></svg></div>
-  <table class="stack" style="margin-top:12px"><thead><tr><th>l (°)</th><th>Peaks (km/s, arm, doori)</th><th>Narrowband</th><th>Samay (UTC)</th></tr></thead><tbody id="scanT"></tbody></table>
-  <div class="row"><button class="ghost" id="scanClear">Scan list saaf karo</button></div>
-  <p class="small">Doori flat rotation curve (R₀ = 8.2 kpc, V₀ = 230 km/s) se nikali gayi hai. Ye andaaza hai: Perseus arm ki gas ki apni extra speed ki wajah se ye doori asli se zyada aati hai.</p>
+  <table class="stack" style="margin-top:12px"><thead><tr><th>l (°)</th><th>Peaks (km/s, arm, distance)</th><th>Narrowband</th><th>Time (UTC)</th></tr></thead><tbody id="scanT"></tbody></table>
+  <div class="row"><button class="ghost" id="scanClear">Clear scan list</button></div>
+  <p class="small">Distances use a flat rotation curve (R₀ = 8.2 kpc, V₀ = 230 km/s). They are estimates: the Perseus arm gas has its own extra motion, so its distance comes out too large.</p>
 </section>
 <section class="band">
-  <h2>Roz ka log</h2>
-  <p class="small">Ye log sirf isi phone ke browser me save hota hai.</p>
-  <table><thead><tr><th>Din</th><th>Kya mila</th><th class="r">Surity</th></tr></thead><tbody id="log"></tbody></table>
-  <details><summary>Surity kaise naapi jaati hai</summary>
-  <p><b>Human-code:</b> Har decode ka text English/Hinglish ke 4-letter patterns (quadgrams) aur common words se match kiya jaata hai. 100% ka matlab hai ki text asli bhasha jaisa padhta hai. Substitution aur Vigenère jaise tough crackers pe penalty lagti hai, kyunki ye noise me se bhi kabhi-kabhi kuch na kuch "bana" dete hain.</p>
-  <p><b>Alien/maths:</b> Har pattern ke liye calculate hota hai ki aisa sirf sanyog (chance) se hone ka mauka kitna hai. 1 in 20 ka matlab 0% surity hai, aur 1 in 2 crore ya usse kam ka matlab 100%.</p>
-  <p><b>Zaroori:</b> Surity sirf ye batati hai ki pattern random nahi hai. Ye nahi batati ki signal alien hai. Narrowband spike pehle insaani signal (satellite, phone, radar) nikalte hain, isliye use alag se check karna padta hai.</p></details>
+  <h2>Daily log</h2>
+  <p class="small">This log is saved only in this phone's browser.</p>
+  <table><thead><tr><th>Day</th><th>Result</th><th class="r">Score</th></tr></thead><tbody id="log"></tbody></table>
+  <details><summary>How the score works</summary>
+  <p><b>Human-code:</b> each decoded text is compared with real language: 4-letter patterns (quadgrams) and common words. 100% means it reads like real language. Substitution and Vigenère crackers get a penalty, because they can sometimes "make" words out of noise.</p>
+  <p><b>Alien/maths:</b> for each pattern we calculate how likely it is to happen by pure chance. 1 in 20 means 0%, and 1 in 20 million or rarer means 100%.</p>
+  <p><b>Important:</b> the score only says the pattern is not random. It does not say the signal is alien. Narrowband spikes usually turn out to be human (satellites, phones, radar), so they must be checked separately.</p></details>
 </section>
 
 <script>
@@ -182,38 +183,38 @@ async function audioToText(buf){
 $('file').addEventListener('change',async e=>{
   const files=[...e.target.files];if(!files.length)return;
   for(const [k,f] of files.entries()){
-    $('status').textContent=`File ${k+1}/${files.length} padh raha hoon: ${f.name}`;
+    $('status').textContent=`Reading file ${k+1}/${files.length}: ${f.name}`;
     try{
-      if(/^audio\//.test(f.type)||/\.(wav|mp3|m4a|ogg)$/i.test(f.name)){const t=await audioToText(await f.arrayBuffer());if(!t){$('status').textContent='Audio me on/off beeps nahi mile.';continue}$('inp').value=t.split('\n\n# bits: ')[0]}
-      else if(/\.fits?$/i.test(f.name)){$('status').textContent='FITS file ki jagah same naam wali CSV daalo.';continue}
+      if(/^audio\//.test(f.type)||/\.(wav|mp3|m4a|ogg)$/i.test(f.name)){const t=await audioToText(await f.arrayBuffer());if(!t){$('status').textContent='No on/off beeps found in the audio.';continue}$('inp').value=t.split('\n\n# bits: ')[0]}
+      else if(/\.fits?$/i.test(f.name)){$('status').textContent='Please add the CSV file with the same name instead of the FITS file.';continue}
       else $('inp').value=(await f.text()).slice(0,400000);
       await run(true);
-    }catch(err){$('status').textContent='File nahi padh paaya: '+err.message}
+    }catch(err){$('status').textContent='Could not read the file: '+err.message}
   }
   e.target.value='';
 });
 
 // ---------- render ----------
-const chanceTxt=c=>c>=.05?'sanyog se aasaani se ho sakta hai':c<1e-15?'sanyog se lagbhag namumkin':'sanyog se: 1 in '+Math.round(1/c).toLocaleString('en-IN');
+const chanceTxt=c=>c>=.05?'could easily happen by chance':c<1e-15?'almost impossible by chance':'chance: 1 in '+Math.round(1/c).toLocaleString('en-IN');
 let last=null;
 async function run(auto){
-  const text=$('inp').value.trim();if(!text){$('status').textContent='Pehle kuch paste karo.';return}
-  $('status').textContent='Saari layers try ho rahi hain… (lambe text me kuch second lag sakte hain)';$('run').disabled=true;
+  const text=$('inp').value.trim();if(!text){$('status').textContent='Paste something first.';return}
+  $('status').textContent='Trying every layer… (long inputs can take a few seconds)';$('run').disabled=true;
   try{const r=await analyze(text);last={r,text};show(r);$('status').textContent='';const hi=r.alien.extra&&r.alien.extra.hi;if(hi){addScan(hi,r);if(auto)saveLog()}}
-  catch(err){$('status').textContent='Engine load nahi hua: '+err.message}
+  catch(err){$('status').textContent='Engine failed to load: '+err.message}
   $('run').disabled=false;
 }
 $('run').onclick=run;
 function show(r){
   const v=r.verdict;$('vband').hidden=false;$('branches').hidden=false;
   $('vnum').innerHTML=v.surity+'<small>%</small>';$('vlabel').textContent=v.label;$('vbranch').textContent='Branch: '+v.branch;
-  $('vmsg').textContent=v.title==='Message mila'?v.text:v.title+(v.branch!=='—'?': '+v.text:'');
+  $('vmsg').textContent=v.title==='Message found'?v.text:v.title+(v.branch!=='—'?': '+v.text:'');
   $('vpath').innerHTML=(v.path||[]).map(p=>`<span>${esc(p.name)}${p.note?' · '+esc(p.note.slice(0,30)):''}</span>`).join('');
   $('vbar').style.width=v.surity+'%';
-  $('vnote').textContent=v.branch==='Alien/maths'?'Pattern random nahi lagta. Agla kadam: check karo ki ye kisi insaani source (satellite, phone, radar) se to nahi aaya.':v.branch==='Human-code'?'Upar ke chips wo layers hain jo ek-ek karke kholi gayi.':'Koi bhi layer ya maths test pakka nahi nikla.';
-  $('hum').innerHTML=r.human.length?r.human.map(h=>`<div class="card"><div class="h"><span class="small">${esc(h.path.map(p=>p.name+(p.note&&p.note.length<25?' ('+p.note+')':'')).join(' → '))}</span><span class="pc">${h.surity}%</span></div><div class="t">${esc(h.text.slice(0,600))}</div><div class="bar"><i style="width:${h.surity}%"></i></div></div>`).join(''):'<p class="empty">Koi cipher ya encoding fit nahi hui.</p>';
+  $('vnote').textContent=v.branch==='Alien/maths'?'The pattern does not look random. Next step: check it did not come from a human source (satellite, phone, radar).':v.branch==='Human-code'?'The chips above are the layers that were opened one by one.':'No layer or maths test gave a clear result.';
+  $('hum').innerHTML=r.human.length?r.human.map(h=>`<div class="card"><div class="h"><span class="small">${esc(h.path.map(p=>p.name+(p.note&&p.note.length<25?' ('+p.note+')':'')).join(' → '))}</span><span class="pc">${h.surity}%</span></div><div class="t">${esc(h.text.slice(0,600))}</div><div class="bar"><i style="width:${h.surity}%"></i></div></div>`).join(''):'<p class="empty">No cipher or encoding fitted.</p>';
   const F=r.alien.findings;
-  $('ali').innerHTML=F.length?F.map(f=>`<div class="card"><div class="h"><b>${esc(f.name)}</b><span class="pc">${f.kind==='natural'||f.kind==='none'?'—':f.surity+'%'}</span></div><div>${esc(f.detail)}</div><div class="small" style="margin-top:4px">${f.kind==='natural'?'Kudrati source':f.kind==='none'?'':esc(chanceTxt(f.chance))}</div>${f.kind!=='natural'&&f.kind!=='none'?`<div class="bar"><i style="width:${f.surity}%"></i></div>`:''}</div>`).join(''):'<p class="empty">Ye input maths tests ke layak nahi (bits, numbers ya spectrum chahiye).</p>';
+  $('ali').innerHTML=F.length?F.map(f=>`<div class="card"><div class="h"><b>${esc(f.name)}</b><span class="pc">${f.kind==='natural'||f.kind==='none'?'—':f.surity+'%'}</span></div><div>${esc(f.detail)}</div><div class="small" style="margin-top:4px">${f.kind==='natural'?'Natural source':f.kind==='none'?'':esc(chanceTxt(f.chance))}</div>${f.kind!=='natural'&&f.kind!=='none'?`<div class="bar"><i style="width:${f.surity}%"></i></div>`:''}</div>`).join(''):'<p class="empty">This input does not suit the maths tests (needs bits, numbers or a spectrum).</p>';
   const ex=r.alien.extra||{};$('extras').hidden=!(ex.grids&&ex.grids.length)&&!ex.spectrum&&!ex.wow;
   $('gridBox').hidden=!(ex.grids&&ex.grids.length);if(ex.grids&&ex.grids.length){$('gws').innerHTML=ex.grids.map((g,i)=>`<button data-w="${g.w}" class="${i?'':'on'}">${g.w}×${g.h}${g.semiprime?' ★':''} · z ${g.z}</button>`).join('');drawGrid(ex.bits,ex.grids[0].w)}
   $('specBox').hidden=!ex.spectrum;if(ex.spectrum){specData=ex.spectrum;drawSpec()}
@@ -235,8 +236,8 @@ const ro=new ResizeObserver(()=>{if(specData&&!$('specBox').hidden)drawSpec();if
 const KEY='sigdec-log-v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}};
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function drawLog(){const L=load();$('log').innerHTML=L.length?L.slice(-30).reverse().map(e=>`<tr><td>${esc(e.d)}</td><td>${esc(e.t)}</td><td class="r">${esc(e.s)}%</td></tr>`).join(''):'<tr><td colspan="3" class="small">Abhi koi entry nahi. Analyze karke "save" dabao.</td></tr>'}
-function saveLog(){if(!last)return;const v=last.r.verdict;const L=load();L.push({d:today(),t:(v.title==='Message mila'?v.text:v.title).slice(0,80),s:v.surity});try{localStorage.setItem(KEY,JSON.stringify(L.slice(-365)))}catch{};drawLog();$('save').textContent='Save ho gaya';setTimeout(()=>$('save').textContent='Aaj ke log me save karo',1500)}
+function drawLog(){const L=load();$('log').innerHTML=L.length?L.slice(-30).reverse().map(e=>`<tr><td>${esc(e.d)}</td><td>${esc(e.t)}</td><td class="r">${esc(e.s)}%</td></tr>`).join(''):'<tr><td colspan="3" class="small">No entries yet. Analyze something and press "Save".</td></tr>'}
+function saveLog(){if(!last)return;const v=last.r.verdict;const L=load();L.push({d:today(),t:(v.title==='Message found'?v.text:v.title).slice(0,80),s:v.surity});try{localStorage.setItem(KEY,JSON.stringify(L.slice(-365)))}catch{};drawLog();$('save').textContent='Saved';setTimeout(()=>$('save').textContent='Save to today\'s log',1500)}
 $('save').onclick=()=>saveLog();
 drawLog();
 
@@ -246,7 +247,7 @@ const loadScan=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch{
 function addScan(hi,r){const L=loadScan().filter(x=>!(x.date===hi.date&&x.l===hi.l));L.push({l:hi.l,b:hi.b,date:hi.date,peaks:hi.peaks.map(p=>({v:p.v,arm:p.arm,d:p.dist&&p.dist.d?p.dist.d:[],s:p.sigma})),nb:hi.spikes.length});try{localStorage.setItem(SK,JSON.stringify(L.slice(-500)))}catch{};drawScan()}
 const ARMC={'Local (Orion) arm':'#1b9e5a','Perseus arm':'#2b6cb0','Outer arm':'#c05621'};
 function drawScan(){const L=loadScan().sort((a,b)=>a.l-b.l);$('scanBand').hidden=!L.length;if(!L.length)return;
- $('scanT').innerHTML=L.map(x=>`<tr><td>${esc(x.l)}</td><td>${x.peaks.map(p=>esc(p.v+' ('+(p.arm||'?')+(p.d.length?', ~'+p.d.join('/')+' kpc':'')+')')).join('<br>')}</td><td>${x.nb?'<b>'+x.nb+' spike</b>':'Kuch nahi'}</td><td>${esc((x.date||'').replace('T',' ').slice(0,16))}</td></tr>`).join('');
+ $('scanT').innerHTML=L.map(x=>`<tr><td>${esc(x.l)}</td><td>${x.peaks.map(p=>esc(p.v+' ('+(p.arm||'?')+(p.d.length?', ~'+p.d.join('/')+' kpc':'')+')')).join('<br>')}</td><td>${x.nb?'<b>'+x.nb+' spike</b>':'None'}</td><td>${esc((x.date||'').replace('T',' ').slice(0,16))}</td></tr>`).join('');
  const s=$('lv'),W=s.clientWidth||600,H=s.clientHeight||300,pl=44,pb=34;const ls=L.map(x=>x.l),l0=Math.min(...ls)-10,l1=Math.max(...ls)+10;const X=l=>pl+(W-pl-10)*(l-l0)/((l1-l0)||1),Y=v=>10+(H-pb-10)*(40-v)/160;
  let g='';for(let v=40;v>=-120;v-=40)g+=`<line x1="${pl}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--dim)">${v}</text>`;
  [...new Set(ls)].forEach(l=>g+=`<text x="${X(l)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--dim)">${l}°</text>`);

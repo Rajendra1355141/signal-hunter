@@ -226,15 +226,15 @@ def main():
                      "bits": to_bits(track(x, i, d)), "comb": comb_numbers(i, d, pk, h), "_i": i, "_d": d}
               band = rfi_band(f)
               if band: hit["status"], hit["why"] = "rfi-band", band
-              elif d == 0: hit["status"], hit["why"] = "zero-drift", "Earth ke saath ruka hua signal = insaani"
-              elif dense: hit["status"], hit["why"] = "rfi-dense", "Is band me bahut saare signals = interference"
+              elif d == 0: hit["status"], hit["why"] = "zero-drift", "Not moving with the sky = human"
+              elif dense: hit["status"], hit["why"] = "rfi-dense", "Too many signals in this band = interference"
               else:
                   if time.time() > deadline + 300:
-                      hit["status"], hit["why"] = "unchecked", "Samay khatam: cadence test agle din"; hit["surity"] = score(hit); hits.append(hit); continue
+                      hit["status"], hit["why"] = "unchecked", "Out of time: will be checked later"; hit["surity"] = score(hit); hits.append(hit); continue
                   seen, detail = check_cadence(cad, c, hit, h1); hit["cadence"] = detail
-                  if seen["OFF"] > 0: hit["status"], hit["why"] = "in-off", "OFF scan me bhi mila = insaani"
-                  elif seen["ON"] == 3: hit["status"], hit["why"] = "candidate", "Teeno ON me hai, kisi OFF me nahi"
-                  else: hit["status"], hit["why"] = "not-repeated", "Sirf ek ON me mila"
+                  if seen["OFF"] > 0: hit["status"], hit["why"] = "in-off", "Also seen when pointing away = human"
+                  elif seen["ON"] == 3: hit["status"], hit["why"] = "candidate", "In all 3 ON scans, none of the OFF scans"
+                  else: hit["status"], hit["why"] = "not-repeated", "Seen in only one ON scan"
               hit["surity"] = score(hit); hits.append(hit)
           del x, snr, bd
           print(f"chunk {c} {freq_of(h, c, CH // 2):.2f} MHz peaks={len(pk)} t={time.time()-t0:.0f}s", flush=True)
@@ -273,7 +273,7 @@ def main():
     run = {"date": dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"), "target": cad["target"], "obs_utc": cad.get("utc"),
            "ra": cad.get("ra"), "dec": cad.get("dec"), "chunks": n_chunks, "mhz": round(mhz, 1),
            "progress": f"{len(cad['chunks_done'])}/{nco}", "hits": len(hits), "candidates": len(cand), "surity": best,
-           "verdict": "CANDIDATE: cadence test paas" if cand else ("Sirf insaani interference / noise" if hits else "Kuch nahi mila"),
+           "verdict": "Candidate: passed the ON/OFF test" if cand else ("Only human interference / noise" if hits else "Nothing found"),
            "top": sorted(hits, key=lambda h: -h["surity"])[:15], "files": [u.rsplit('/', 1)[-1] for u, _ in cad["files"]],
            "seconds": int(time.time() - t0), "message": message, "decoded": len(dec)}
     runs.append(run); save(RUNS, runs[-400:])
@@ -281,12 +281,12 @@ def main():
         state["done"].append({"target": cad["target"], "finished": run["date"]}); state["cadence"] = None
     save(STATE, state)
     if cand and message:      # email only when a real hidden message was decoded
-        lines = [f"# Hidden message mila? Taara {cad['target']}", "", f"Surity: **{max(h['surity'] for h in cand)}%**", "",
+        lines = [f"# Possible hidden message: star {cad['target']}", "", f"Surity: **{max(h['surity'] for h in cand)}%**", "",
                  "| Freq (MHz) | SNR | Drift (Hz/s) | Cadence (ON/OFF SNR) |", "|---|---|---|---|"]
         lines += [f"| {h['freq_mhz']} | {h['snr']} | {h['drift']} | {h.get('cadence')} |" for h in cand]
         if message:
-            lines += ["", f"## Decoder ne message jaisa kuch nikala ({message['surity']}% surity)", "", f"- Branch: {message['branch']}", f"- Nateeja: {message['title']} {message['text']}", f"- Layers: {' > '.join(message['path'])}", f"- Raw bits/numbers: `{message['payload']}`"]
-        lines += ["", "Ye abhi sirf ek candidate hai. Pehle Breakthrough Listen ke published RFI/candidate lists se milao.", f"Files: {', '.join(run['files'])}"]
+            lines += ["", f"## The decoder found something message-like ({message['surity']}% sure)", "", f"- Branch: {message['branch']}", f"- Result: {message['title']} {message['text']}", f"- Layers: {' > '.join(message['path'])}", f"- Raw bits/numbers: `{message['payload']}`"]
+        lines += ["", "This is only a candidate. Compare it with Breakthrough Listen's published interference and candidate lists first.", f"Files: {', '.join(run['files'])}"]
         with open(ALERT, "w") as f: f.write("\n".join(lines))
     print(json.dumps({k: run[k] for k in ("target", "chunks", "mhz", "hits", "candidates", "surity", "verdict")}))
 

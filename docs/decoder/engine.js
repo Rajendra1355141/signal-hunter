@@ -155,7 +155,7 @@ const T = [
   ['Morse', fromMorse], ['Binary 8-bit', s => fromBinary(s, 8)], ['Binary 7-bit', s => fromBinary(s, 7)], ['Baudot 5-bit', fromBaudot],
   ['Hex', fromHex], ['Base64', fromB64], ['Base32', fromB32], ['URL', fromURL], ['A1Z26', fromA1Z26], ['ASCII numbers', fromDecASCII],
   ['Polybius', fromPolybius], ['Bacon', fromBacon], ['Phone keypad', fromKeypad],
-  ['Ulta (reverse)', reverse], ['Atbash', s => /[A-Za-z]{3}/.test(s) ? { text: atbash(s) } : null], ['Caesar/ROT', s => /[A-Za-z]{3}/.test(s) ? caesar(s) : null],
+  ['Reverse', reverse], ['Atbash', s => /[A-Za-z]{3}/.test(s) ? { text: atbash(s) } : null], ['Caesar/ROT', s => /[A-Za-z]{3}/.test(s) ? caesar(s) : null],
   ['Rail fence', s => /^[A-Za-z\s]+$/.test(s) ? railFence(s) : null]];
 const HEAVY = [['Vigenère', vigenere], ['Substitution', substitution]];
 
@@ -169,7 +169,7 @@ function humanBranch(input, opts = {}) {
     const next = [];
     for (const node of frontier) {
       for (const [name, fn] of T) {
-        const last = node.path.length ? node.path[node.path.length - 1].name : ''; if (/Atbash|Caesar/.test(name) && /Atbash|Caesar|Ulta|Rail/.test(last)) continue; if (last === name && /Ulta|Rail/.test(name)) continue;
+        const last = node.path.length ? node.path[node.path.length - 1].name : ''; if (/Atbash|Caesar/.test(name) && /Atbash|Caesar|Reverse|Rail/.test(last)) continue; if (last === name && /Reverse|Rail/.test(name)) continue;
         let r; try { r = fn(node.text); } catch { r = null; }
         if (r && r.text && r.text !== node.text) { const n = add(r.text, [...node.path, { name, note: r.note || '' }]); if (n) next.push(n); }
       }
@@ -178,10 +178,10 @@ function humanBranch(input, opts = {}) {
     if (out.some(n => n.surity >= 90)) break;
   }
   // heavy crackers on letter-like nodes that are still unreadable
-  const pool = out.filter(n => n.surity < 70 && n.path.length <= 1 && !n.path.some(p => /Rail|Ulta/.test(p.name)) && letters(n.text).length >= 30 && letters(n.text).length / n.text.replace(/\s/g, '').length > .85).sort((a, b) => a.path.length - b.path.length || b.surity - a.surity).slice(0, 3);
+  const pool = out.filter(n => n.surity < 70 && n.path.length <= 1 && !n.path.some(p => /Rail|Reverse/.test(p.name)) && letters(n.text).length >= 30 && letters(n.text).length / n.text.replace(/\s/g, '').length > .85).sort((a, b) => a.path.length - b.path.length || b.surity - a.surity).slice(0, 3);
   for (const node of pool) for (const [name, fn] of HEAVY) { let r; try { r = fn(node.text); } catch { r = null; } if (r) { const nn = add(r.text, [...node.path, { name, note: r.note || '' }]); if (nn && name === 'Substitution') nn.surity = Math.round(Math.max(0, (nn.surity - 50) / 50) * 100); if (nn && name === 'Vigenère') nn.surity = Math.round(Math.max(0, (nn.surity - 25) / 75) * 100); } }
   out.sort((a, b) => b.surity - a.surity);
-  if (plain.surity >= 50) plain.path = [{ name: 'Seedha padha (koi encoding nahi)', note: '' }];
+  if (plain.surity >= 50) plain.path = [{ name: 'Plain text (no encoding)', note: '' }];
   return out.filter(n => n.path.length && n.surity >= 10).slice(0, 8);
 }
 
@@ -193,13 +193,13 @@ function seqTests(n) {
   const max = Math.max(...n.map(Math.abs)) || 1;
   const chance = (p) => Math.max(1e-300, Math.pow(p, k));
   const push = (name, p, extra = '') => f.push({ name, detail: extra, chance: chance(p) });
-  if (n.every(isPrime)) { const st = PRIMES.indexOf(n[0]); const consec = st >= 0 && n.every((x, i) => x === PRIMES[st + i]); push(consec ? 'Lagatar prime numbers' : 'Sab prime numbers', consec ? 1 / Math.max(3, Math.log(max) * 2) : 1 / Math.max(2, Math.log(max)), n.slice(0, 8).join(', ')); }
+  if (n.every(isPrime)) { const st = PRIMES.indexOf(n[0]); const consec = st >= 0 && n.every((x, i) => x === PRIMES[st + i]); push(consec ? 'Consecutive prime numbers' : 'All prime numbers', consec ? 1 / Math.max(3, Math.log(max) * 2) : 1 / Math.max(2, Math.log(max)), n.slice(0, 8).join(', ')); }
   const d = n.slice(1).map((x, i) => x - n[i]);
-  if (d.every(x => x === d[0]) && d[0] !== 0) push(d[0] === 1 ? 'Ginti (counting)' : 'Arithmetic sequence (+' + d[0] + ')', 1 / Math.max(4, max / 2));
+  if (d.every(x => x === d[0]) && d[0] !== 0) push(d[0] === 1 ? 'Counting (1, 2, 3...)' : 'Arithmetic sequence (+' + d[0] + ')', 1 / Math.max(4, max / 2));
   const sq = x => Number.isInteger(Math.sqrt(x));
   if (n.every(x => x > 0 && sq(x)) && n.every((x, i) => !i || x > n[i - 1])) push('Square numbers', 1 / Math.max(3, Math.sqrt(max)));
   if (k >= 5 && n.slice(2).every((x, i) => x === n[i] + n[i + 1])) push('Fibonacci', 1 / Math.max(4, max / 2));
-  if (n.every(x => x > 0 && (x & (x - 1)) === 0) && n.every((x, i) => !i || x > n[i - 1])) push('2 ki powers', 1 / Math.max(3, Math.log2(max)));
+  if (n.every(x => x > 0 && (x & (x - 1)) === 0) && n.every((x, i) => !i || x > n[i - 1])) push('Powers of 2', 1 / Math.max(3, Math.log2(max)));
   if (n.every(x => Number.isInteger((Math.sqrt(8 * x + 1) - 1) / 2) && x > 0) && n.every((x, i) => !i || x > n[i - 1])) push('Triangular numbers', 1 / Math.max(3, Math.sqrt(max)));
   return f;
 }
@@ -329,10 +329,10 @@ function alienBranch(input) {
   if (sal) {
     const h = hydrogen(sal); extra.hi = { l: sal.l, b: sal.b, date: sal.date, tel: sal.tel, tint: sal.tint, ...h, y: undefined };
     extra.spectrum = { pw: h.y, fr: sal.vel, unit: 'km/s', med: 0, mad: h.sig, peaks: h.peaks.map(p => ({ at: p.i, sigma: p.sigma, kind: 'hydrogen' })).concat(h.spikes.map(p => ({ at: p.i, sigma: p.z, kind: 'narrow' }))) };
-    if (h.peaks.length) add('Hydrogen line (natural, galaxy)', 1, `${sal.l != null ? 'l = ' + sal.l + '°, b = ' + sal.b + '°. ' : ''}Gas ${h.vmin} se ${h.vmax} km/s tak. Peaks: ` + h.peaks.map(p => `${p.v} km/s (${p.sigma}σ${p.arm ? ', ' + p.arm : ''}${p.dist && p.dist.d && p.dist.d.length ? ', ~' + p.dist.d.join('/') + ' kpc' : ''})`).join('; ') + '. Ye kudrati hai, message nahi.', 'natural');
-    else add('Hydrogen nahi mila', 1, 'Is disha me 5σ se upar koi hydrogen peak nahi.', 'none');
-    if (h.spikes.length) for (const p of h.spikes) add('Narrowband spike (Wow!-jaisa)', Math.min(1, zToChance(p.z) * sal.amp.length), `${p.z}σ, 1 channel @ ${p.v} km/s${p.f ? ' (' + (p.f / 1e6).toFixed(4) + ' MHz)' : ''}. Pehle RFI check karo: kya agle observation me bhi wahi hai?`, 'candidate');
-    else add('Narrowband search: kuch nahi', 1, `Har channel ko smooth shape se compare kiya. Koi bhi 1-channel spike 6σ se upar nahi.${/on/i.test(sal.rfi) ? ' (SALSA ka RFI filter on tha.)' : ''}`, 'none');
+    if (h.peaks.length) add('Hydrogen line (natural, galaxy)', 1, `${sal.l != null ? 'l = ' + sal.l + '°, b = ' + sal.b + '°. ' : ''}Gas from ${h.vmin} to ${h.vmax} km/s. Peaks: ` + h.peaks.map(p => `${p.v} km/s (${p.sigma}σ${p.arm ? ', ' + p.arm : ''}${p.dist && p.dist.d && p.dist.d.length ? ', ~' + p.dist.d.join('/') + ' kpc' : ''})`).join('; ') + '. This is natural, not a message.', 'natural');
+    else add('No hydrogen found', 1, 'No hydrogen peak above 5σ in this direction.', 'none');
+    if (h.spikes.length) for (const p of h.spikes) add('Narrowband spike (Wow!-like)', Math.min(1, zToChance(p.z) * sal.amp.length), `${p.z}σ, 1 channel @ ${p.v} km/s${p.f ? ' (' + (p.f / 1e6).toFixed(4) + ' MHz)' : ''}. Check for human interference first: is it there in the next observation too?`, 'candidate');
+    else add('Narrowband search: nothing found', 1, `Every channel was compared with the smooth shape. No single-channel spike above 6σ.${/on/i.test(sal.rfi) ? ' (SALSA interference filter was on.)' : ''}`, 'none');
     return { findings: F, extra };
   }
   const b = bitsOnly(raw);
@@ -340,29 +340,29 @@ function alienBranch(input) {
   if (table && table[0].length >= 1 && !/^[01\s]+$/.test(raw)) {
     const sp = spectrum(table); extra.spectrum = sp;
     for (const p of sp.peaks) {
-      if (p.kind === 'hydrogen') add('Hydrogen line (natural, galaxy)', 1, `${p.sigma}σ, ${p.bins} bins chauda, velocity ≈ ${p.vel} km/s. Ye kudrati hai, message nahi.`, 'natural');
-      else if (p.kind === 'narrow') add('Narrowband spike (Wow!-jaisa)', zToChance(p.sigma) * sp.pw.length, `${p.sigma}σ, sirf ${p.bins} bin chauda${p.fMHz ? ' @ ' + p.fMHz.toFixed(4) + ' MHz' : ''}. Pehle RFI (insaani signal) check karo.`, 'candidate');
-      else add('Broad peak', zToChance(p.sigma) * sp.pw.length, `${p.sigma}σ, ${p.bins} bins. Shayad kudrati source ya interference.`, 'natural');
+      if (p.kind === 'hydrogen') add('Hydrogen line (natural, galaxy)', 1, `${p.sigma}σ, ${p.bins} bins wide, velocity ≈ ${p.vel} km/s. This is natural, not a message.`, 'natural');
+      else if (p.kind === 'narrow') add('Narrowband spike (Wow!-like)', zToChance(p.sigma) * sp.pw.length, `${p.sigma}σ, only ${p.bins} bin wide${p.fMHz ? ' @ ' + p.fMHz.toFixed(4) + ' MHz' : ''}. Check for human interference first.`, 'candidate');
+      else add('Broad peak', zToChance(p.sigma) * sp.pw.length, `${p.sigma}σ, ${p.bins} bins. Probably a natural source or interference.`, 'natural');
     }
-    if (!sp.peaks.length) add('Koi peak nahi', 1, 'Spectrum me noise se upar kuch nahi mila (5σ threshold).', 'none');
+    if (!sp.peaks.length) add('No peak', 1, 'Nothing above the noise in this spectrum (5σ threshold).', 'none');
     return { findings: F, extra };
   }
   const w = wowString(raw);
-  if (w) { extra.wow = w; add('Intensity code (6EQUJ5-style)', w.risefall ? 1e-3 : 0.2, `Peak = ${w.peak}× noise. ${w.risefall ? 'Pehle badha, fir gira: aasmaan me tike source jaisa beam pattern.' : 'Seedha rise-fall pattern nahi hai.'} Akele ye ek reading message nahi ho sakti.`, 'candidate'); }
+  if (w) { extra.wow = w; add('Intensity code (6EQUJ5-style)', w.risefall ? 1e-3 : 0.2, `Peak = ${w.peak}× noise. ${w.risefall ? 'Rose then fell: the beam pattern of a fixed source in the sky.' : 'No clean rise-and-fall pattern.'} A single reading like this cannot be a message by itself.`, 'candidate'); }
   if (/^[01]+$/.test(b) && b.length >= 30) {
     const ones = (b.match(/1/g) || []).length / b.length;
     const H1 = entropy([...b]); const blk = []; for (let i = 0; i + 8 <= b.length; i += 8) blk.push(b.substr(i, 8)); const H8 = blk.length > 20 ? entropy(blk) / 8 : null;
     extra.bits = b;
-    if (H8 != null) { const bias = Math.min(1, blk.length / 256); if (H8 < 0.85 * bias + (1 - bias) * 0.5) add('Data random nahi hai (low entropy)', Math.pow(2, -(1 - H8) * blk.length / 4), `Har 8-bit block me entropy ${(H8 * 8).toFixed(2)}/8 bits. Random data ~8 ke paas hota.`); }
+    if (H8 != null) { const bias = Math.min(1, blk.length / 256); if (H8 < 0.85 * bias + (1 - bias) * 0.5) add('Data is not random (low entropy)', Math.pow(2, -(1 - H8) * blk.length / 4), `Entropy per 8-bit block: ${(H8 * 8).toFixed(2)}/8 bits. Random data would be close to 8.`); }
     const gs = gridScores(b); extra.grids = gs.slice(0, 6);
-    if (gs.length && gs[0].z > 4) { const g = gs[0]; add(`Picture grid ${g.w}×${g.h}`, zToChance(g.z) * gs.length, `Upar-neeche ki lines milti hain (z = ${g.z}).${g.semiprime ? ' Length do primes ka gunafal hai: Arecibo jaisa sanket.' : ''}`, 'candidate'); }
-    else if (gs.some(g => g.semiprime)) { const g = gs.find(x => x.semiprime); add(`Length = ${g.w}×${g.h} (do primes)`, 1 / 20, 'Grid me lagakar dekho, lekin lines ka koi strong pattern nahi mila.'); }
-    const per = period(b); if (per && per.z > 5) add(`Repeat pattern har ${per.lag} bits`, zToChance(per.z) * 400, `z = ${per.z.toFixed(1)}`);
-    const runs = runsOfOnes(b); if (runs.length >= 4) for (const t of seqTests(runs)) add('1s ke jhund: ' + t.name, t.chance, t.detail || runs.slice(0, 10).join(', '), 'candidate');
-    if (!F.length) add('Koi structure nahi', 1, `Bits me ${Math.round(ones * 100)}% ones, entropy ${H1.toFixed(2)}. Random noise jaisa.`, 'none');
+    if (gs.length && gs[0].z > 4) { const g = gs[0]; add(`Picture grid ${g.w}×${g.h}`, zToChance(g.z) * gs.length, `Rows line up with each other (z = ${g.z}).${g.semiprime ? ' Length is a product of two primes: an Arecibo-like hint.' : ''}`, 'candidate'); }
+    else if (gs.some(g => g.semiprime)) { const g = gs.find(x => x.semiprime); add(`Length = ${g.w}×${g.h} (do primes)`, 1 / 20, 'Try it as a grid, but no strong row pattern was found.'); }
+    const per = period(b); if (per && per.z > 5) add(`Repeats every ${per.lag} bits`, zToChance(per.z) * 400, `z = ${per.z.toFixed(1)}`);
+    const runs = runsOfOnes(b); if (runs.length >= 4) for (const t of seqTests(runs)) add('Groups of 1s: ' + t.name, t.chance, t.detail || runs.slice(0, 10).join(', '), 'candidate');
+    if (!F.length) add('No structure', 1, `${Math.round(ones * 100)}% of bits are 1, entropy ${H1.toFixed(2)}. Looks like random noise.`, 'none');
   }
   const n = nums(raw);
-  if (n && !/^[01\s]+$/.test(raw)) { for (const t of seqTests(n)) add(t.name, t.chance, t.detail || n.slice(0, 10).join(', '), 'candidate'); if (!F.length && n.length >= 4) add('Koi maths pattern nahi', 1, 'Primes, ginti, squares, Fibonacci, powers: kuch match nahi hua.', 'none'); }
+  if (n && !/^[01\s]+$/.test(raw)) { for (const t of seqTests(n)) add(t.name, t.chance, t.detail || n.slice(0, 10).join(', '), 'candidate'); if (!F.length && n.length >= 4) add('No maths pattern', 1, 'Primes, counting, squares, Fibonacci, powers: nothing matched.', 'none'); }
   return { findings: F.sort((a, b) => b.surity - a.surity), extra };
 }
 
@@ -373,10 +373,10 @@ function analyze(input) {
   const bh = human[0], ok = alien.findings.filter(f => f.kind !== 'natural' && f.kind !== 'none'); const ba = ok.find(f => f.kind === 'candidate' && f.surity >= ok[0].surity - 10) || ok[0];
   let verdict;
   const hs = bh ? bh.surity : 0, as = ba ? ba.surity : 0;
-  if (hs >= 60 && hs >= as) verdict = { branch: 'Human-code', surity: hs, title: 'Message mila', text: bh.text, path: bh.path };
+  if (hs >= 60 && hs >= as) verdict = { branch: 'Human-code', surity: hs, title: 'Message found', text: bh.text, path: bh.path };
   else if (as >= 60) verdict = { branch: 'Alien/maths', surity: as, title: ba.name, text: ba.detail };
-  else { const nat = alien.findings.find(f => f.kind === 'natural'); verdict = { branch: '—', surity: Math.max(hs, as), title: 'Koi pakka message nahi', text: nat ? 'Hydrogen (kudrati) mila. Koi narrowband ya maths pattern nahi.' : 'Abhi tak sirf noise ya kamzor pattern.' }; }
-  verdict.label = verdict.surity >= 85 ? 'Bahut strong' : verdict.surity >= 60 ? 'Strong' : verdict.surity >= 30 ? 'Kamzor sanket' : 'Noise';
+  else { const nat = alien.findings.find(f => f.kind === 'natural'); verdict = { branch: '—', surity: Math.max(hs, as), title: 'No clear message', text: nat ? 'Natural hydrogen found. No narrowband or maths pattern.' : 'Only noise or weak patterns so far.' }; }
+  verdict.label = verdict.surity >= 85 ? 'Very strong' : verdict.surity >= 60 ? 'Strong' : verdict.surity >= 30 ? 'Weak hint' : 'Noise';
   return { verdict, human, alien };
 }
 

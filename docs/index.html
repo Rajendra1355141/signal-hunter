@@ -1,106 +1,124 @@
 <!DOCTYPE html>
-<html lang="hi-Latn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Signal hunter</title>
+<title>Signal Hunter</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f1f1f1);--dim:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#e3e3e3,#2a2a2a);--mint:#b8f5d0;--card:light-dark(#f6f6f4,#151515);--red:#e5383b}
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f8,#0f1115);--card:light-dark(#fff,#181b21);--ink:light-dark(#14171c,#eef0f3);--dim:light-dark(#667085,#9aa3b2);--line:light-dark(#e6e8ec,#262a32);--ok:#16a34a;--okbg:light-dark(#e8f7ee,#12261a);--warn:#d97706;--bad:#dc2626;--badbg:light-dark(#fdecec,#2a1414);--acc:#2563eb}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(30px,6vw,46px)}h2{font-size:24px;margin-bottom:12px}
-.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+header img{width:36px;height:36px;border-radius:9px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.status{display:flex;gap:14px;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 6px var(--okbg)}
+.status.alert .dot{background:var(--bad);box-shadow:0 0 0 6px var(--badbg)}
+.big{font-size:20px;font-weight:700;line-height:1.25}
 .small{font-size:13px;color:var(--dim)}
-.hero{background:var(--mint);color:#0b0b0b}
-.hero.alert{background:var(--red);color:#fff}
-.hg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;max-width:1240px;margin:0 auto}
-.big{font:700 clamp(64px,15vw,140px)/.9 "Space Grotesk",sans-serif}.big small{font-size:.35em}
-.vt{font:700 clamp(20px,3vw,30px)/1.2 "Space Grotesk",sans-serif;margin:6px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.st b{display:block;font:700 28px "Space Grotesk",sans-serif}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--dim)}td.r{text-align:right;white-space:nowrap}
-.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600;border:1px solid var(--line)}
-.pill.c{background:var(--red);color:#fff;border-color:var(--red)}.pill.ok{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
-a{color:inherit}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
-@media(max-width:600px){.hg{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l)": ";color:var(--dim)}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat b{display:block;font-size:22px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--dim);border:1px solid var(--line)}
+.tag.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.tag.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none;border:0;font-size:16px;width:100%;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btns{display:grid;gap:8px}
+details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+code{font-size:12px;overflow-wrap:anywhere}
+.r{text-align:right;flex:none;max-width:45%}
+.r .tag{white-space:normal}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<section class="hero" id="hero">
-  <div class="hg band" style="padding-inline:0">
-    <div><div class="big" id="sur">–<small>%</small></div><div style="font-weight:700" id="lab">Surity</div></div>
-    <div>
-      <div class="small" style="color:inherit;opacity:.8" id="when">Abhi tak koi run nahi hua</div>
-      <div class="vt" id="verdict">Pehla automatic run aane ka intezaar hai</div>
-      <div id="what" style="font-size:15px"></div>
-    </div>
+<div class="wrap">
+  <header><img src="icon-192.png" alt=""><div><h1>Signal Hunter</h1><div class="small">Daily automatic search for alien signals</div></div></header>
+
+  <div class="card"><div class="status" id="status"><span class="dot"></span><div><div class="big" id="verdict">Waiting for the first scan</div><div class="small" id="sub"></div></div></div></div>
+
+  <div class="card">
+    <h2>Last scan</h2>
+    <div id="last" class="small">No scans yet.</div>
   </div>
-</section>
 
-<section class="band">
-  <h1 style="margin-bottom:6px">Signal hunter</h1>
-  <p class="small">Har din GitHub apne aap Breakthrough Listen (Green Bank Telescope) ka asli SETI data padhta hai, narrowband signal dhoondhta hai, insaani interference hatata hai, aur ON/OFF cadence test chalata hai, aur signal ke andar ka pattern decoder se padhta hai. Email sirf tab aata hai jab sach me koi hidden message decode ho.</p>
-  <div class="stats" id="stats"></div>
-  <p style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="decoder/">Decoder kholo (Human-code + Alien/maths)</a><button class="btn" id="install" hidden style="border:0;cursor:pointer;background:var(--mint);color:#0b0b0b">Home screen pe app lagao</button></p>
-  <p class="small" id="installHelp">Home screen pe lagane ke liye: Chrome ka ⋮ menu → "Add to Home screen" / "Install app".</p>
-</section>
+  <div class="card">
+    <h2>Totals</h2>
+    <div class="grid" id="stats"></div>
+  </div>
 
-<section class="band">
-  <h2>Aaj ke sabse ooche hits</h2>
-  <table class="stack"><thead><tr><th>Freq (MHz)</th><th>SNR</th><th>Drift (Hz/s)</th><th>Faisla</th><th>Decoder (andar ka pattern)</th><th class="r">Surity</th></tr></thead><tbody id="hits"></tbody></table>
-</section>
+  <div class="card">
+    <h2>Scan history</h2>
+    <div class="small" style="margin-bottom:6px">Times are in Indian time (IST). A new scan runs every day around 5:47 AM.</div>
+    <div id="history"></div>
+  </div>
 
-<section class="band">
-  <h2>Saare din</h2>
-  <table class="stack"><thead><tr><th>Din</th><th>Taara</th><th>MHz</th><th>Hits</th><th>Faisla</th><th class="r">Surity</th></tr></thead><tbody id="runs"></tbody></table>
-</section>
+  <div class="card">
+    <h2>Strongest signals in the last scan</h2>
+    <div id="hits" class="small">Nothing yet.</div>
+  </div>
 
-<section class="band">
-  <h2>Message kaise nikalta hai</h2>
-  <p>Har shak wale signal ki taakat ko samay ke saath (ek scan me 16 baar, har ~18 second pe) padha jaata hai. Taakat oonchi ho toh 1, neechi ho toh 0. Candidate signal me teeno ON scans milakar 48 bits tak bante hain. Paas me usi drift wale aur tones hon, toh unki doori ko numbers me badla jaata hai. Ye bits aur numbers apne aap decoder me jaate hain (Human-code: Binary, Morse, Caesar wagairah. Alien/maths: primes, ginti, picture grid).</p>
-  <p class="small">Seema: is data me sabse chhota time step ~18 second ka hai, isliye sirf bahut dheere badalne wala message hi padha ja sakta hai. Tez message ke liye raw voltage data chahiye, jo bahut bada hota hai.</p>
-  <h2 style="margin-top:28px">Surity ka matlab</h2>
-  <ul>
-    <li><b>0–10%:</b> Insaani signal (GPS, satellite, mobile, ya Earth ke saath ruka hua signal) ya OFF scan me bhi mila.</li>
-    <li><b>10–40%:</b> Signal mila, lekin sirf ek scan me. Shayad noise ya chalta-phirta interference.</li>
-    <li><b>80–95%:</b> Teeno ON scans me mila aur kisi OFF scan me nahi. Professional SETI isi ko "candidate" kehti hai. Iske baad bhi zyada tar insaani nikalte hain, isliye ek insaan ko check karna padta hai.</li>
-  </ul>
-  <p class="small">Data: Breakthrough Listen Open Data Archive (UC Berkeley). Ye ek personal citizen-science project hai.</p>
-</section>
+  <div class="card btns">
+    <a class="btn" href="decoder/">Open decoder</a>
+    <button class="btn alt" id="install" hidden>Add to home screen</button>
+    <div class="small" id="installHelp">To install: Chrome menu (⋮) → "Add to Home screen".</div>
+  </div>
 
+  <div class="card">
+    <details><summary>How it works</summary>
+      <p>Every day the system reads real data from the Green Bank Telescope (Breakthrough Listen open archive). It looks for very narrow radio signals, removes known human signals (GPS, satellites, phones), and checks each remaining signal with the ON/OFF test: a real signal from a star must appear every time the telescope points at the star, and never when it points away.</p>
+      <p>The pattern inside any suspicious signal is turned into bits and numbers and passed to the decoder (codes like Binary, Morse, Caesar, and maths patterns like primes and picture grids).</p>
+      <p><b>You get an email only if a hidden message is actually decoded.</b></p>
+      <p class="small">Limit: this data has one time step every ~18 seconds, so only very slow messages (short words or numbers) can be read.</p>
+    </details>
+    <details><summary>What the score means</summary>
+      <p><b>0–10%</b>: human interference. <b>10–40%</b>: seen in only one scan, probably noise. <b>80%+</b>: passed the ON/OFF test (professionals call this a "candidate"). Even these usually turn out to be human, so a person must check them.</p>
+    </details>
+  </div>
+  <p class="small" style="text-align:center">Data: Breakthrough Listen Open Data Archive, UC Berkeley</p>
+</div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ST={'candidate':['CANDIDATE','c'],'rfi-band':['Insaani band',''],'zero-drift':['Ruka hua = insaani',''],'in-off':['OFF me bhi = insaani',''],'rfi-dense':['Interference wala band',''],'not-repeated':['Sirf ek scan me','']};
+const STATUS={'candidate':['Passed ON/OFF test','bad'],'rfi-band':['Human (known band)',''],'zero-drift':['Human (not moving)',''],'in-off':['Human (also off-target)',''],'rfi-dense':['Interference zone',''],'not-repeated':['Seen once only',''],'unchecked':['Not checked yet','']};
+const DEC_TITLE={'Message mila':'Message found','Koi pakka message nahi':'No message','No clear message':'No message'};
+function ist(utc){ // "2026-12-11 07:02 UTC" -> Date
+  const m=String(utc).match(/(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/);if(!m)return null;
+  return new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));
+}
+const fmtDate=d=>d?d.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'}):'';
+const fmtTime=d=>d?d.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'}):'';
+const dur=s=>s?(s>=60?Math.round(s/60)+' min':s+' s'):'';
 let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('install').hidden=false;$('installHelp').hidden=true});
 $('install').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('install').hidden=true};
 if(matchMedia('(display-mode: standalone)').matches)$('installHelp').hidden=true;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 fetch('data/runs.json?'+Date.now()).then(r=>r.json()).then(R=>{
   if(!R.length)return;
-  const L=R[R.length-1];
-  $('sur').innerHTML=esc(L.surity)+'<small>%</small>';
-  $('lab').textContent=L.candidates?'Candidate!':L.surity>=40?'Dekhne layak':'Koi message nahi';
-  $('when').textContent='Aakhri run: '+L.date;
-  $('verdict').textContent=L.verdict;
-  $('what').textContent=`Taara ${L.target} · ${L.mhz} MHz scan · ${L.hits} hits · progress ${L.progress} coarse channels`;
-  if(L.candidates)$('hero').classList.add('alert');
-  if(L.message){$('verdict').textContent='SECRET MESSAGE? '+(L.message.title||'')+': '+(L.message.text||'');$('what').textContent='Layers: '+(L.message.path||[]).join(' > ')+' · raw: '+(L.message.payload||'');}
-  const tot=R.reduce((a,r)=>({mhz:a.mhz+r.mhz,hits:a.hits+r.hits,cand:a.cand+r.candidates,days:a.days+1}),{mhz:0,hits:0,cand:0,days:0});
+  const L=R[R.length-1], end=ist(L.date), start=end&&L.seconds?new Date(end-L.seconds*1000):end;
+  if(L.message){$('status').classList.add('alert');$('verdict').textContent='Possible hidden message found!';$('sub').textContent=(DEC_TITLE[L.message.title]||L.message.title)+' · '+L.message.surity+'% sure · raw: '+(L.message.payload||'');}
+  else if(L.candidates){$('status').classList.add('alert');$('verdict').textContent='Interesting signal found';$('sub').textContent='It passed the ON/OFF test, but no message was decoded.';}
+  else{$('verdict').textContent='No message found';$('sub').textContent=L.hits?`${L.hits} signals checked: all were human interference or noise.`:'No strong signals in this scan.';}
+  $('last').innerHTML=`<div class="row"><span>Date</span><b>${esc(fmtDate(start))}</b></div><div class="row"><span>Time (IST)</span><b>${esc(fmtTime(start))} – ${esc(fmtTime(end))}</b></div><div class="row"><span>Duration</span><b>${esc(dur(L.seconds))}</b></div><div class="row"><span>Star</span><b>${esc(L.target)}</b></div><div class="row"><span>Frequency range searched</span><b>${esc(L.mhz)} MHz</b></div><div class="row"><span>Star progress</span><b>${esc(L.progress)} parts</b></div><div class="row"><span>Best score</span><b>${esc(L.surity)}%</b></div>`;
+  const tot=R.reduce((a,r)=>({mhz:a.mhz+(r.mhz||0),hits:a.hits+(r.hits||0),cand:a.cand+(r.candidates||0),msg:a.msg+(r.message?1:0)}),{mhz:0,hits:0,cand:0,msg:0});
   const stars=new Set(R.map(r=>r.target)).size;
-  $('stats').innerHTML=[['Din chala',tot.days],['Taare',stars],['MHz scan kiye',tot.mhz.toFixed(0)],['Kul hits',tot.hits],['Candidates',tot.cand]].map(([k,v])=>`<div class="st"><b>${esc(v)}</b><span class="small">${esc(k)}</span></div>`).join('');
-  $('hits').innerHTML=(L.top||[]).length?L.top.map(h=>{const s=ST[h.status]||[h.status,''];return `<tr><td data-l="Freq">${esc(h.freq_mhz)}</td><td data-l="SNR">${esc(h.snr)}</td><td data-l="Drift">${esc(h.drift)}</td><td data-l="Faisla"><span class="pill ${s[1]}">${esc(s[0])}</span> <span class="small">${esc(h.why||'')}</span></td><td data-l="Decoder">${h.decode?`<code>${esc((h.decode.payload||'').slice(0,48))}</code><br><span class="small">${esc(h.decode.title)} · ${esc(h.decode.surity)}%</span>`:'<span class="small">—</span>'}</td><td class="r" data-l="Surity">${esc(h.surity)}%</td></tr>`}).join(''):'<tr><td colspan="6" class="small">Is run me 10σ se upar koi signal nahi mila.</td></tr>';
-  $('runs').innerHTML=R.slice().reverse().map(r=>`<tr><td data-l="Din">${esc(r.date.slice(0,10))}</td><td data-l="Taara">${esc(r.target)}</td><td data-l="MHz">${esc(r.mhz)}</td><td data-l="Hits">${esc(r.hits)}</td><td data-l="Faisla"><span class="pill ${r.candidates?'c':'ok'}">${esc(r.verdict)}</span></td><td class="r" data-l="Surity">${esc(r.surity)}%</td></tr>`).join('');
-}).catch(()=>{$('verdict').textContent='Results file abhi nahi mili';});
+  $('stats').innerHTML=[['Scans',R.length],['Stars',stars],['MHz searched',Math.round(tot.mhz)],['Signals checked',tot.hits],['Passed ON/OFF',tot.cand],['Messages',tot.msg]].map(([k,v])=>`<div class="stat"><b>${esc(v)}</b><span class="small">${esc(k)}</span></div>`).join('');
+  $('history').innerHTML=R.slice().reverse().slice(0,60).map(r=>{const e=ist(r.date),s=e&&r.seconds?new Date(e-r.seconds*1000):e;const t=r.message?['Message?','bad']:r.candidates?['Candidate','bad']:['Clear','ok'];
+    return `<div class="row"><div><b>${esc(fmtDate(s))}</b> · ${esc(fmtTime(s))}<div class="small">${esc(r.target)} · ${esc(r.mhz)} MHz · ${esc(dur(r.seconds))}</div></div><div class="r"><span class="tag ${t[1]}">${t[0]}</span><div class="small">${esc(r.surity)}%</div></div></div>`}).join('');
+  const T=L.top||[];
+  $('hits').innerHTML=T.length?T.slice(0,10).map(h=>{const s=STATUS[h.status]||[h.status,''];const d=h.decode;
+    return `<div class="row"><div><b>${esc(h.freq_mhz)} MHz</b><div class="small">Strength ${esc(h.snr)} · drift ${esc(h.drift)} Hz/s</div>${d?`<div class="small">Decoder: ${esc(DEC_TITLE[d.title]||d.title)} (${esc(d.surity)}%) <code>${esc((d.payload||'').slice(0,48))}</code></div>`:''}</div><div class="r"><span class="tag ${s[1]}">${esc(s[0])}</span><div class="small">${esc(h.surity)}%</div></div></div>`}).join(''):'No strong signals in the last scan.';
+}).catch(()=>{$('verdict').textContent='Could not load results';$('sub').textContent='Check your internet connection.'});
 }
 </script>
 </body>

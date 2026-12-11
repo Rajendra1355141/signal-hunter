@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Kitne minute data padhna hai"
+        description: "Minutes of data to read"
         default: "25"
 
 permissions:
@@ -45,4 +45,4 @@ jobs:
         if: hashFiles('alert.md') != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "Hidden message mila? $(date -u +%F)" --body-file alert.md
+        run: gh issue create --title "Possible hidden message - $(date -u +%F)" --body-file alert.md
