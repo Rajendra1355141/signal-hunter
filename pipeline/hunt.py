@@ -78,7 +78,9 @@ def find_cadence(rng, tries=25):
 _open = {}
 def dataset(url):
     if url not in _open:
-        fo = fsspec.open(url, "rb", block_size=8 * 2**20, headers=UA).open()
+        import aiohttp
+        fo = fsspec.open(url, "rb", block_size=8 * 2**20, headers=UA,
+                         client_kwargs={"timeout": aiohttp.ClientTimeout(total=None, sock_connect=30, sock_read=90)}).open()
         h = h5py.File(fo, "r"); _open[url] = h["data"]
     return _open[url]
 
@@ -202,30 +204,41 @@ def main():
     order = sorted(range(nco), key=lambda c: (0 if 1400 <= freq_of(h1, c, CH // 2) <= 1720 else 1, c))
     todo = [c for c in order if c not in set(cad.get("chunks_done", []))]
     hits, n_chunks, mhz = [], 0, 0.0
-    for c in todo:
-        if time.time() - t0 > a.minutes * 60: break
-        try: x, h = read_chunk(on1, c)
-        except Exception as e: print("read fail", c, e); continue
-        snr, bd = dedoppler(x, h["foff"] * 1e6, h["tsamp"])
-        pk = peaks(snr, bd, SNR_MIN)
-        cad.setdefault("chunks_done", []).append(c); n_chunks += 1; mhz += abs(h["foff"]) * CH
-        dense = len(pk) > 40
-        for i, s, d in sorted(pk, key=lambda p: -p[1])[:25]:
-            f = freq_of(h, c, i); drift = d * h["foff"] * 1e6 / h["tsamp"]
-            hit = {"freq_mhz": round(f, 6), "snr": round(s, 1), "drift": round(drift, 3), "chunk": c,
-                   "bits": to_bits(track(x, i, d)), "comb": comb_numbers(i, d, pk, h), "_i": i, "_d": d}
-            band = rfi_band(f)
-            if band: hit["status"], hit["why"] = "rfi-band", band
-            elif d == 0: hit["status"], hit["why"] = "zero-drift", "Earth ke saath ruka hua signal = insaani"
-            elif dense: hit["status"], hit["why"] = "rfi-dense", "Is band me bahut saare signals = interference"
-            else:
-                seen, detail = check_cadence(cad, c, hit, h1); hit["cadence"] = detail
-                if seen["OFF"] > 0: hit["status"], hit["why"] = "in-off", "OFF scan me bhi mila = insaani"
-                elif seen["ON"] == 3: hit["status"], hit["why"] = "candidate", "Teeno ON me hai, kisi OFF me nahi"
-                else: hit["status"], hit["why"] = "not-repeated", "Sirf ek ON me mila"
-            hit["surity"] = score(hit); hits.append(hit)
-        del x, snr, bd
-        print(f"chunk {c} {freq_of(h, c, CH // 2):.2f} MHz peaks={len(pk)} t={time.time()-t0:.0f}s", flush=True)
+    import signal
+    class Stop(Exception): pass
+    def _stop(*_): raise Stop()
+    signal.signal(signal.SIGTERM, _stop)
+    deadline = t0 + a.minutes * 60
+    try:
+      for c in todo:
+          if time.time() > deadline: break
+          try: x, h = read_chunk(on1, c)
+          except Exception as e: print("read fail", c, e); continue
+          snr, bd = dedoppler(x, h["foff"] * 1e6, h["tsamp"])
+          pk = peaks(snr, bd, SNR_MIN)
+          cad.setdefault("chunks_done", []).append(c); n_chunks += 1; mhz += abs(h["foff"]) * CH
+          dense = len(pk) > 40
+          for i, s, d in sorted(pk, key=lambda p: -p[1])[:25]:
+              f = freq_of(h, c, i); drift = d * h["foff"] * 1e6 / h["tsamp"]
+              hit = {"freq_mhz": round(f, 6), "snr": round(s, 1), "drift": round(drift, 3), "chunk": c,
+                     "bits": to_bits(track(x, i, d)), "comb": comb_numbers(i, d, pk, h), "_i": i, "_d": d}
+              band = rfi_band(f)
+              if band: hit["status"], hit["why"] = "rfi-band", band
+              elif d == 0: hit["status"], hit["why"] = "zero-drift", "Earth ke saath ruka hua signal = insaani"
+              elif dense: hit["status"], hit["why"] = "rfi-dense", "Is band me bahut saare signals = interference"
+              else:
+                  if time.time() > deadline + 300:
+                      hit["status"], hit["why"] = "unchecked", "Samay khatam: cadence test agle din"; hit["surity"] = score(hit); hits.append(hit); continue
+                  seen, detail = check_cadence(cad, c, hit, h1); hit["cadence"] = detail
+                  if seen["OFF"] > 0: hit["status"], hit["why"] = "in-off", "OFF scan me bhi mila = insaani"
+                  elif seen["ON"] == 3: hit["status"], hit["why"] = "candidate", "Teeno ON me hai, kisi OFF me nahi"
+                  else: hit["status"], hit["why"] = "not-repeated", "Sirf ek ON me mila"
+              hit["surity"] = score(hit); hits.append(hit)
+          del x, snr, bd
+          print(f"chunk {c} {freq_of(h, c, CH // 2):.2f} MHz peaks={len(pk)} t={time.time()-t0:.0f}s", flush=True)
+    except Stop:
+        print("stopped by time limit, saving partial results", flush=True)
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)   # finish saving even if asked to stop again
     for hh in hits:
         if hh["status"] == "candidate":            # add the other two ON scans: up to 48 bits
             more = ""

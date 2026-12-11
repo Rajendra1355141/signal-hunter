@@ -29,7 +29,7 @@ jobs:
           cache: pip
       - run: pip install -r pipeline/requirements.txt
       - name: Hunt
-        run: python -u pipeline/hunt.py --minutes "${{ github.event.inputs.minutes || '25' }}"
+        run: timeout -s TERM -k 10m 55m python -u pipeline/hunt.py --minutes "${{ github.event.inputs.minutes || '25' }}"
       - name: Save results
         if: always()
         run: |
