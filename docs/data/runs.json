@@ -340,5 +340,336 @@
    "spliced_blc0001020304050607_guppi_57693_77812_HIP100079_0008.gpuspec.0000.h5"
   ],
   "seconds": 1064
+ },
+ {
+  "date": "2026-12-11 07:02 UTC",
+  "target": "HIP52469",
+  "obs_utc": "Mon, 19 Dec 2016 09:35:02 GMT",
+  "ra": 160.8849041667,
+  "dec": 46.2033308333,
+  "chunks": 62,
+  "mhz": 181.6,
+  "progress": "62/308",
+  "hits": 650,
+  "candidates": 0,
+  "surity": 18,
+  "verdict": "Sirf insaani interference / noise",
+  "top": [
+   {
+    "freq_mhz": 1694.611668,
+    "snr": 11.5,
+    "drift": -0.153,
+    "chunk": 79,
+    "bits": "0001001000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      11.5
+     ],
+     [
+      "OFF",
+      3.3
+     ],
+     [
+      "ON",
+      2.3
+     ],
+     [
+      "OFF",
+      2.7
+     ],
+     [
+      "ON",
+      5.3
+     ],
+     [
+      "OFF",
+      3.7
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Sirf ek ON me mila",
+    "surity": 18,
+    "decode": {
+     "payload": "0001001000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "Koi pakka message nahi",
+     "text": "Abhi tak sirf noise ya kamzor pattern.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1716.670356,
+    "snr": 228.6,
+    "drift": -0.0,
+    "chunk": 71,
+    "bits": "1011010010010101",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1716.671571,
+    "snr": 100.8,
+    "drift": -0.0,
+    "chunk": 71,
+    "bits": "0000000010000010",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1716.67113,
+    "snr": 52.1,
+    "drift": -0.0,
+    "chunk": 71,
+    "bits": "1010001101011111",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1709.993418,
+    "snr": 24.1,
+    "drift": -0.0,
+    "chunk": 73,
+    "bits": "0100101111011110",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1699.999999,
+    "snr": 54399.7,
+    "drift": -0.0,
+    "chunk": 77,
+    "bits": "1111110000000000",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1700.000879,
+    "snr": 3377.8,
+    "drift": -3.214,
+    "chunk": 77,
+    "bits": "0000000000000001",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      3377.8
+     ],
+     [
+      "OFF",
+      60046.2
+     ],
+     [
+      "ON",
+      3200.7
+     ],
+     [
+      "OFF",
+      4.2
+     ],
+     [
+      "ON",
+      2.8
+     ],
+     [
+      "OFF",
+      3.5
+     ]
+    ],
+    "status": "in-off",
+    "why": "OFF scan me bhi mila = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1699.998952,
+    "snr": 3376.8,
+    "drift": 3.827,
+    "chunk": 77,
+    "bits": "0000000000000001",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      3376.8
+     ],
+     [
+      "OFF",
+      60046.2
+     ],
+     [
+      "ON",
+      2982.0
+     ],
+     [
+      "OFF",
+      3.7
+     ],
+     [
+      "ON",
+      28.7
+     ],
+     [
+      "OFF",
+      5.1
+     ]
+    ],
+    "status": "in-off",
+    "why": "OFF scan me bhi mila = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1700.005081,
+    "snr": 43.9,
+    "drift": -0.0,
+    "chunk": 77,
+    "bits": "1111111010000000",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1695.424092,
+    "snr": 75.0,
+    "drift": -0.0,
+    "chunk": 78,
+    "bits": "0000000100000000",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1692.051957,
+    "snr": 13152.7,
+    "drift": -0.0,
+    "chunk": 79,
+    "bits": "1111110000000000",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1694.447159,
+    "snr": 1156.8,
+    "drift": -0.0,
+    "chunk": 79,
+    "bits": "0000000100011100",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1694.297159,
+    "snr": 1131.2,
+    "drift": -0.0,
+    "chunk": 79,
+    "bits": "0010000110001101",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Earth ke saath ruka hua signal = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1692.052921,
+    "snr": 836.7,
+    "drift": -3.52,
+    "chunk": 79,
+    "bits": "0000000000000001",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      836.7
+     ],
+     [
+      "OFF",
+      1361.0
+     ],
+     [
+      "ON",
+      150.5
+     ],
+     [
+      "OFF",
+      3.4
+     ],
+     [
+      "ON",
+      2.9
+     ],
+     [
+      "OFF",
+      3.1
+     ]
+    ],
+    "status": "in-off",
+    "why": "OFF scan me bhi mila = insaani",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1692.05091,
+    "snr": 836.7,
+    "drift": 3.827,
+    "chunk": 79,
+    "bits": "0000000000000001",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      836.7
+     ],
+     [
+      "OFF",
+      1361.0
+     ],
+     [
+      "ON",
+      135.8
+     ],
+     [
+      "OFF",
+      3.0
+     ],
+     [
+      "ON",
+      3.4
+     ],
+     [
+      "OFF",
+      3.5
+     ]
+    ],
+    "status": "in-off",
+    "why": "OFF scan me bhi mila = insaani",
+    "surity": 10
+   }
+  ],
+  "files": [
+   "spliced_blc0001020304050607_guppi_57741_33770_HIP52469_0009.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57741_34136_HIP51649_0010.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57741_34502_HIP52469_0011.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57741_34863_HIP51669_0012.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57741_35223_HIP52469_0013.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57741_35584_HIP51693_0014.gpuspec.0000.h5"
+  ],
+  "seconds": 481,
+  "message": null,
+  "decoded": 1
  }
 ]
