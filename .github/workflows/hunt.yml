@@ -29,9 +29,11 @@ jobs:
           cache: pip
       - run: pip install -r pipeline/requirements.txt
       - name: Hunt
+        continue-on-error: true
         run: timeout -s TERM -k 10m 55m python -u pipeline/hunt.py --minutes "${{ github.event.inputs.minutes || '25' }}"
       - name: Save results
         if: always()
+        continue-on-error: true
         run: |
           git config user.name "signal-hunter-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -43,4 +45,4 @@ jobs:
         if: hashFiles('alert.md') != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "Candidate signal mila - $(date -u +%F)" --body-file alert.md --label candidate || gh issue create --title "Candidate signal mila - $(date -u +%F)" --body-file alert.md
+        run: gh issue create --title "Hidden message mila? $(date -u +%F)" --body-file alert.md

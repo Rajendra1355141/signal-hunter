@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Signal hunter</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f1f1f1);--dim:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#e3e3e3,#2a2a2a);--mint:#b8f5d0;--card:light-dark(#f6f6f4,#151515);--red:#e5383b}
@@ -43,9 +47,10 @@ a{color:inherit}
 
 <section class="band">
   <h1 style="margin-bottom:6px">Signal hunter</h1>
-  <p class="small">Har din GitHub apne aap Breakthrough Listen (Green Bank Telescope) ka asli SETI data padhta hai, narrowband signal dhoondhta hai, insaani interference hatata hai, aur ON/OFF cadence test chalata hai. Koi candidate mila toh tumhe email aata hai.</p>
+  <p class="small">Har din GitHub apne aap Breakthrough Listen (Green Bank Telescope) ka asli SETI data padhta hai, narrowband signal dhoondhta hai, insaani interference hatata hai, aur ON/OFF cadence test chalata hai, aur signal ke andar ka pattern decoder se padhta hai. Email sirf tab aata hai jab sach me koi hidden message decode ho.</p>
   <div class="stats" id="stats"></div>
-  <p style="margin-top:16px"><a class="btn" href="decoder/">Decoder kholo (Human-code + Alien/maths)</a></p>
+  <p style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="decoder/">Decoder kholo (Human-code + Alien/maths)</a><button class="btn" id="install" hidden style="border:0;cursor:pointer;background:var(--mint);color:#0b0b0b">Home screen pe app lagao</button></p>
+  <p class="small" id="installHelp">Home screen pe lagane ke liye: Chrome ka ⋮ menu → "Add to Home screen" / "Install app".</p>
 </section>
 
 <section class="band">
@@ -76,6 +81,10 @@ a{color:inherit}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={'candidate':['CANDIDATE','c'],'rfi-band':['Insaani band',''],'zero-drift':['Ruka hua = insaani',''],'in-off':['OFF me bhi = insaani',''],'rfi-dense':['Interference wala band',''],'not-repeated':['Sirf ek scan me','']};
+let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('install').hidden=false;$('installHelp').hidden=true});
+$('install').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('install').hidden=true};
+if(matchMedia('(display-mode: standalone)').matches)$('installHelp').hidden=true;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 fetch('data/runs.json?'+Date.now()).then(r=>r.json()).then(R=>{
   if(!R.length)return;
   const L=R[R.length-1];

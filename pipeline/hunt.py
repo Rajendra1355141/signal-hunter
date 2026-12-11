@@ -280,8 +280,8 @@ def main():
     if len(cad["chunks_done"]) >= nco:
         state["done"].append({"target": cad["target"], "finished": run["date"]}); state["cadence"] = None
     save(STATE, state)
-    if cand:
-        lines = [f"# Candidate signal: {cad['target']}", "", f"Surity: **{max(h['surity'] for h in cand)}%**", "",
+    if cand and message:      # email only when a real hidden message was decoded
+        lines = [f"# Hidden message mila? Taara {cad['target']}", "", f"Surity: **{max(h['surity'] for h in cand)}%**", "",
                  "| Freq (MHz) | SNR | Drift (Hz/s) | Cadence (ON/OFF SNR) |", "|---|---|---|---|"]
         lines += [f"| {h['freq_mhz']} | {h['snr']} | {h['drift']} | {h.get('cadence')} |" for h in cand]
         if message:
