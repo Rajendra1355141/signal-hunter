@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal decoder</title>
+<meta name="claude:search" content="A phone-friendly hidden message decoder. Paste text, bits, numbers, a spectrum CSV or upload an audio file, and it tries layered ciphers and encodings plus maths tests like primes and picture grids, then shows the most likely message with a certainty score. Works like CyberChef Magic combined with a SETI-style pattern checker, with a daily result log.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: lab instrument, calm and exact
+   IDEA: an observatory logbook page that a machine fills in
+   PICTURE: the verdict meter: one huge surity number on the mint field
+   COLOUR+TYPE: black and white plus mint #b8f5d0; Space Grotesk + Inter
+   LAYOUT: input on top, verdict band, two branch columns, extras, daily log */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#111111,#f1f1f1);--dim:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#e3e3e3,#2a2a2a);--mint:#b8f5d0;--card:light-dark(#f6f6f4,#151515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:26px;margin-bottom:12px}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--dim)}
+button{font:600 16px Inter,sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid #1b9e5a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+textarea{width:100%;min-height:150px;font:16px/1.45 ui-monospace,Menlo,monospace;padding:12px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.go{background:var(--ink);color:var(--bg);border:0;padding:0 22px}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink);padding:0 14px}
+.ex{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:14px;min-height:38px;padding:0 12px;border-radius:999px}
+label.ghost{display:inline-flex;align-items:center;min-height:44px;border-radius:10px;font-weight:600;cursor:pointer}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<section class="band">
+  <h1>Signal decoder</h1>
+  <p class="small" style="margin:8px 0 16px">Kuch bhi paste karo ya file daalo: text, binary, numbers, Morse, spectrum CSV, ya audio. System dono branch (Human-code aur Alien/maths) khud chalayega. Sab kuch tumhare phone pe hi chalta hai, data kahin nahi jaata.</p>
+  <textarea id="inp" aria-label="Signal ya message" placeholder="Yahan paste karo… jaise 01001000 01001001  ya  2 3 5 7 11  ya  6EQUJ5"></textarea>
+  <div class="row">
+    <button class="go" id="run">Analyze karo</button>
+    <label class="ghost" for="file">File daalo (SALSA csv, txt, wav)</label><input type="file" id="file" multiple accept=".txt,.csv,.dat,.wav,.mp3,.m4a,.ogg,text/*,audio/*">
+    <button class="ghost" id="clear">Saaf karo</button>
+    <span class="small" id="status" role="status"></span>
+  </div>
+  <p class="small" style="margin:14px 0 4px">Test ke liye examples (6EQUJ5 aur Arecibo asli hain, baaki test data):</p>
+  <div class="row" id="exs" style="margin-top:4px"></div>
+</section>
+
+<style>
+.verdict{background:var(--mint);color:#0b0b0b}
+.vg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;max-width:1240px;margin:0 auto}
+.big{font:700 clamp(72px,16vw,150px)/.9 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.big small{font-size:.35em}
+.vlabel{font:700 22px "Space Grotesk",sans-serif}
+.vmsg{font:600 clamp(20px,3.2vw,30px)/1.25 "Space Grotesk",sans-serif;margin:8px 0;overflow-wrap:anywhere}
+.path{display:flex;flex-wrap:wrap;gap:6px}.path span{border:1.5px solid #0b0b0b;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.meter{height:10px;background:rgba(0,0,0,.15);border-radius:99px;overflow:hidden;margin-top:12px}.meter i{display:block;height:100%;background:#0b0b0b}
+@media(max-width:600px){.vg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="verdict band" style="max-width:none" id="vband" hidden>
+  <div class="vg">
+    <div><div class="big" id="vnum">0<small>%</small></div><div class="vlabel" id="vlabel"></div></div>
+    <div>
+      <div class="small" style="color:#234" id="vbranch"></div>
+      <div class="vmsg" id="vmsg"></div>
+      <div class="path" id="vpath"></div>
+      <div class="meter" aria-hidden="true"><i id="vbar" style="width:0"></i></div>
+      <p style="margin:12px 0 0;font-size:14px" id="vnote"></p>
+      <div class="row"><button class="go" id="save" style="background:#0b0b0b;color:#fff">Aaj ke log me save karo</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card .t{font:600 15px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;white-space:pre-wrap;max-height:9em;overflow:auto}
+.card .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px}
+.pc{font:700 22px "Space Grotesk",sans-serif;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.empty{color:var(--dim);font-size:15px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="branches" hidden>
+  <div class="cols">
+    <div><h2>Human-code branch</h2><div id="hum"></div></div>
+    <div><h2>Alien / maths branch</h2><div id="ali"></div></div>
+  </div>
+</section>
+
+<style>
+.fig{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px}
+.fig svg{display:block;width:100%;height:240px}
+canvas#grid{image-rendering:pixelated;display:block;max-width:100%;margin-top:10px;border:1px solid var(--line);background:#fff}
+.gw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gw button{min-height:36px;font-size:14px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px}
+.gw button.on{background:var(--ink);color:var(--bg)}
+</style>
+<section class="band" id="extras" hidden>
+  <div id="gridBox" hidden><h2>Picture grid</h2><p class="small">Bits ko alag-alag chaudai (width) me lagakar dekho. Sabse upar wali width ka structure score sabse zyada hai.</p><div class="gw" id="gws"></div><canvas id="grid"></canvas></div>
+  <div id="specBox" hidden><h2>Spectrum</h2><div class="fig"><svg id="spec" role="img" aria-label="Spectrum chart"></svg></div><p class="small">Kaali line power hai, aur dashed line noise ka median. Har peak pe uska σ (sigma) likha hai.</p></div>
+  <div id="wowBox" hidden><h2>Intensity profile</h2><div class="fig"><svg id="wow" role="img" aria-label="Intensity bars"></svg></div></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--dim)}td.r{text-align:right;white-space:nowrap}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+
+<style>.lv{display:block;width:100%;height:300px}</style>
+<section class="band" id="scanBand" hidden>
+  <h2>Galaxy scan (tumhara apna map)</h2>
+  <p class="small">Har SALSA file apne aap yahan judti hai. Har dot ek gas ka baadal hai: x-axis pe aasmaan me disha (galactic longitude), y-axis pe uski speed. Saari files milkar galaxy ki arms ka naksha banati hain.</p>
+  <div class="fig"><svg class="lv" id="lv" role="img" aria-label="Longitude velocity map"></svg></div>
+  <table class="stack" style="margin-top:12px"><thead><tr><th>l (°)</th><th>Peaks (km/s, arm, doori)</th><th>Narrowband</th><th>Samay (UTC)</th></tr></thead><tbody id="scanT"></tbody></table>
+  <div class="row"><button class="ghost" id="scanClear">Scan list saaf karo</button></div>
+  <p class="small">Doori flat rotation curve (R₀ = 8.2 kpc, V₀ = 230 km/s) se nikali gayi hai. Ye andaaza hai: Perseus arm ki gas ki apni extra speed ki wajah se ye doori asli se zyada aati hai.</p>
+</section>
+<section class="band">
+  <h2>Roz ka log</h2>
+  <p class="small">Ye log sirf isi phone ke browser me save hota hai.</p>
+  <table><thead><tr><th>Din</th><th>Kya mila</th><th class="r">Surity</th></tr></thead><tbody id="log"></tbody></table>
+  <details><summary>Surity kaise naapi jaati hai</summary>
+  <p><b>Human-code:</b> Har decode ka text English/Hinglish ke 4-letter patterns (quadgrams) aur common words se match kiya jaata hai. 100% ka matlab hai ki text asli bhasha jaisa padhta hai. Substitution aur Vigenère jaise tough crackers pe penalty lagti hai, kyunki ye noise me se bhi kabhi-kabhi kuch na kuch "bana" dete hain.</p>
+  <p><b>Alien/maths:</b> Har pattern ke liye calculate hota hai ki aisa sirf sanyog (chance) se hone ka mauka kitna hai. 1 in 20 ka matlab 0% surity hai, aur 1 in 2 crore ya usse kam ka matlab 100%.</p>
+  <p><b>Zaroori:</b> Surity sirf ye batati hai ki pattern random nahi hai. Ye nahi batati ki signal alien hai. Narrowband spike pehle insaani signal (satellite, phone, radar) nikalte hain, isliye use alag se check karna padta hai.</p></details>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- examples ----------
+const shift=(t,k)=>t.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k)%26+65));
+const vig=(t,key)=>{let i=0;return t.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+key.charCodeAt(i++%key.length)-65)%26+65))};
+const M={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+const msg='WE ARE NOT ALONE IN THIS UNIVERSE AND THE SIGNAL CAME FROM THE STARS NEAR SAGITTARIUS';
+let g='';for(let r=0;r<73;r++)for(let c=0;c<23;c++)g+=((r%10<3&&c%4===1)||(r>40&&r<60&&(c===11||r===50))||(r>20&&r<30&&c>5&&c<17&&(r===21||r===29||c===6||c===16)))?'1':'0';
+const sp=[];for(let i=0;i<512;i++){const f=1419.4+i*2/512;let p=1+((i*7919)%97)/1940;p+=0.6*Math.exp(-(((f-1420.45)/0.08)**2));if(i===400)p+=1.2;sp.push(f.toFixed(5)+','+p.toFixed(4))}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const EX=[
+ ['6EQUJ5 (asli Wow!)','6EQUJ5'],
+ ['Caesar',shift(msg,7)],
+ ['Vigenère',vig(msg+' '+msg,'JAISALMER')],
+ ['Base64 + ROT','WkggRFVIIFFSVyBET1JRSCBMUSBXS0xWIFhRTFlIVVZIIERRRyBXS0ggVkxKUURPIEZEUEggSVVSUCBXS0ggVldEVVYgUUhEVSBWREpMV1dEVUxYVg=='],
+ ['Morse','... --- ... / .-- . / ... . . / -.-- --- ..-'],
+ ['Binary','01001000 01000101 01001100 01001100 01001111 00100000 01000110 01010010 01001111 01001101 00100000 01001010 01000001 01001001 01010011 01000001 01001100 01001101 01000101 01010010'],
+ ['Prime numbers','2 3 5 7 11 13 17 19 23'],
+ ['Prime bits',[2,3,5,7,11,13,17].map(p=>'1'.repeat(p)).join('0')],
+ ['Arecibo message (asli, 1974)','00000010101010000000000001010000010100000001001000100010001001011001010101010101010100100100000000000000000000000000000000000001100000000000000000001101000000000000000000011010000000000000000001010100000000000000000011111000000000000000000000000000000001100001110001100001100010000000000000110010000110100011000110000110101111101111101111101111100000000000000000000000000100000000000000000100000000000000000000000000001000000000000000001111110000000000000111110000000000000000000000011000011000011100011000100000001000000000100001101000011000111001101011111011111011111011111000000000000000000000000001000000110000000001000000000001100000000000000010000011000000000011111100000110000001111100000000001100000000000001000000001000000001000001000000110000000100000001100001100000010000000000110001000011000000000000000110011000000000000011000100001100000000011000011000000100000001000000100000000100000100000001100000000100010000000011000000001000100000000010000000100000100000001000000010000000100000000000011000000000110000000011000000000100011101011000000000001000000010000000000000010000011111000000000000100001011101001011011000000100111001001111111011100001110000011011100000000010100000111011001000000101000001111110010000001010000011000000100000110110000000000000000000000000000000000011100000100000000000000111010100010101010101001110000000001010101000000000000000010100000000000000111110000000000000000111111111000000000000111000000011100000000011000000000001100000001101000000000101100000110011000000011001100001000101000001010001000010001001000100100010000000010001010001000000000000100001000010000000000001000000000100000000000000100101000000000001111001111101001111000'],
+ ['Spectrum CSV',sp.join('\n')],
+ ['Random noise',Array.from({length:1679},()=>rnd()<.5?1:0).join('')]];
+$('exs').innerHTML=EX.map((e,i)=>`<button class="ex" data-i="${i}">${esc(e[0])}</button>`).join('');
+$('exs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('inp').value=EX[+b.dataset.i][1];run()});
+$('clear').onclick=()=>{$('inp').value='';['vband','branches','extras'].forEach(id=>$(id).hidden=true);$('status').textContent=''};
+
+// ---------- engine (worker, fallback to main thread) ----------
+let worker=null,seq=0;const pend=new Map();
+try{worker=new Worker('worker.js');worker.onmessage=e=>{const p=pend.get(e.data.id);if(p){pend.delete(e.data.id);e.data.error?p.rej(new Error(e.data.error)):p.res(e.data.result)}};worker.onerror=()=>{worker=null;for(const p of pend.values())p.rej(new Error('worker'));pend.clear()}}catch{worker=null}
+let mainReady=null;
+function mainEngine(){if(!mainReady)mainReady=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js';s.onload=()=>fetch('ngrams.json').then(r=>r.json()).then(ng=>{Engine.init(ng);res()}).catch(rej);s.onerror=rej;document.body.appendChild(s)});return mainReady}
+function analyze(text){
+  if(worker)return new Promise((res,rej)=>{const id=++seq;pend.set(id,{res,rej});worker.postMessage({id,text})}).catch(()=>{worker=null;return analyze(text)});
+  return mainEngine().then(()=>Engine.analyze(text));
+}
+
+// ---------- audio → Morse / bits ----------
+async function audioToText(buf){
+  const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const ctx=new AC(1,1,44100);
+  const ab=await ctx.decodeAudioData(buf);const x=ab.getChannelData(0),sr=ab.sampleRate,win=Math.max(1,Math.round(sr*.005));
+  const env=[];for(let i=0;i<x.length;i+=win){let m=0;for(let j=i;j<Math.min(x.length,i+win);j++)m=Math.max(m,Math.abs(x[j]));env.push(m)}
+  const s=[...env].sort((a,b)=>a-b),lo=s[Math.floor(s.length*.1)],hi=s[Math.floor(s.length*.95)],th=lo+(hi-lo)*.4;
+  const seg=[];let on=env[0]>th,len=0;for(const v of env){const o=v>th;if(o===on)len++;else{seg.push([on,len]);on=o;len=1}}seg.push([on,len]);
+  const ons=seg.filter(a=>a[0]).map(a=>a[1]);if(ons.length<2)return'';
+  const unit=Math.max(1,[...ons].sort((a,b)=>a-b)[Math.floor(ons.length*.2)]);
+  let out='',bits='';for(const [o,l] of seg){const u=Math.round(l/unit);bits+=(o?'1':'0').repeat(Math.min(u,20));if(o)out+=l>2*unit?'-':'.';else if(u>=6)out+=' / ';else if(u>=2)out+=' '}
+  return out.replace(/^[ /]+|[ /]+$/g,'').trim()+'\n\n# bits: '+bits;
+}
+$('file').addEventListener('change',async e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  for(const [k,f] of files.entries()){
+    $('status').textContent=`File ${k+1}/${files.length} padh raha hoon: ${f.name}`;
+    try{
+      if(/^audio\//.test(f.type)||/\.(wav|mp3|m4a|ogg)$/i.test(f.name)){const t=await audioToText(await f.arrayBuffer());if(!t){$('status').textContent='Audio me on/off beeps nahi mile.';continue}$('inp').value=t.split('\n\n# bits: ')[0]}
+      else if(/\.fits?$/i.test(f.name)){$('status').textContent='FITS file ki jagah same naam wali CSV daalo.';continue}
+      else $('inp').value=(await f.text()).slice(0,400000);
+      await run(true);
+    }catch(err){$('status').textContent='File nahi padh paaya: '+err.message}
+  }
+  e.target.value='';
+});
+
+// ---------- render ----------
+const chanceTxt=c=>c>=.05?'sanyog se aasaani se ho sakta hai':c<1e-15?'sanyog se lagbhag namumkin':'sanyog se: 1 in '+Math.round(1/c).toLocaleString('en-IN');
+let last=null;
+async function run(auto){
+  const text=$('inp').value.trim();if(!text){$('status').textContent='Pehle kuch paste karo.';return}
+  $('status').textContent='Saari layers try ho rahi hain… (lambe text me kuch second lag sakte hain)';$('run').disabled=true;
+  try{const r=await analyze(text);last={r,text};show(r);$('status').textContent='';const hi=r.alien.extra&&r.alien.extra.hi;if(hi){addScan(hi,r);if(auto)saveLog()}}
+  catch(err){$('status').textContent='Engine load nahi hua: '+err.message}
+  $('run').disabled=false;
+}
+$('run').onclick=run;
+function show(r){
+  const v=r.verdict;$('vband').hidden=false;$('branches').hidden=false;
+  $('vnum').innerHTML=v.surity+'<small>%</small>';$('vlabel').textContent=v.label;$('vbranch').textContent='Branch: '+v.branch;
+  $('vmsg').textContent=v.title==='Message mila'?v.text:v.title+(v.branch!=='—'?': '+v.text:'');
+  $('vpath').innerHTML=(v.path||[]).map(p=>`<span>${esc(p.name)}${p.note?' · '+esc(p.note.slice(0,30)):''}</span>`).join('');
+  $('vbar').style.width=v.surity+'%';
+  $('vnote').textContent=v.branch==='Alien/maths'?'Pattern random nahi lagta. Agla kadam: check karo ki ye kisi insaani source (satellite, phone, radar) se to nahi aaya.':v.branch==='Human-code'?'Upar ke chips wo layers hain jo ek-ek karke kholi gayi.':'Koi bhi layer ya maths test pakka nahi nikla.';
+  $('hum').innerHTML=r.human.length?r.human.map(h=>`<div class="card"><div class="h"><span class="small">${esc(h.path.map(p=>p.name+(p.note&&p.note.length<25?' ('+p.note+')':'')).join(' → '))}</span><span class="pc">${h.surity}%</span></div><div class="t">${esc(h.text.slice(0,600))}</div><div class="bar"><i style="width:${h.surity}%"></i></div></div>`).join(''):'<p class="empty">Koi cipher ya encoding fit nahi hui.</p>';
+  const F=r.alien.findings;
+  $('ali').innerHTML=F.length?F.map(f=>`<div class="card"><div class="h"><b>${esc(f.name)}</b><span class="pc">${f.kind==='natural'||f.kind==='none'?'—':f.surity+'%'}</span></div><div>${esc(f.detail)}</div><div class="small" style="margin-top:4px">${f.kind==='natural'?'Kudrati source':f.kind==='none'?'':esc(chanceTxt(f.chance))}</div>${f.kind!=='natural'&&f.kind!=='none'?`<div class="bar"><i style="width:${f.surity}%"></i></div>`:''}</div>`).join(''):'<p class="empty">Ye input maths tests ke layak nahi (bits, numbers ya spectrum chahiye).</p>';
+  const ex=r.alien.extra||{};$('extras').hidden=!(ex.grids&&ex.grids.length)&&!ex.spectrum&&!ex.wow;
+  $('gridBox').hidden=!(ex.grids&&ex.grids.length);if(ex.grids&&ex.grids.length){$('gws').innerHTML=ex.grids.map((g,i)=>`<button data-w="${g.w}" class="${i?'':'on'}">${g.w}×${g.h}${g.semiprime?' ★':''} · z ${g.z}</button>`).join('');drawGrid(ex.bits,ex.grids[0].w)}
+  $('specBox').hidden=!ex.spectrum;if(ex.spectrum){specData=ex.spectrum;drawSpec()}
+  $('wowBox').hidden=!ex.wow;if(ex.wow){wowData=ex.wow;drawWow()}
+}
+$('gws').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!last)return;document.querySelectorAll('#gws button').forEach(x=>x.classList.toggle('on',x===b));drawGrid(last.r.alien.extra.bits,+b.dataset.w)});
+function drawGrid(bits,w){const c=$('grid'),h=Math.ceil(bits.length/w),px=Math.max(2,Math.min(8,Math.floor(320/w)));c.width=w*px;c.height=h*px;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';for(let i=0;i<bits.length;i++)if(bits[i]==='1')x.fillRect((i%w)*px,Math.floor(i/w)*px,px,px)}
+let specData=null,wowData=null;
+function drawSpec(){const s=$('spec'),W=s.clientWidth||600,H=s.clientHeight||240,d=specData,pw=d.pw,n=pw.length;if(!n)return;const mn=Math.min(...pw),mx=Math.max(...pw),pad=28;
+  const X=i=>pad+(W-pad-8)*i/(n-1),Y=v=>H-pad-(H-pad-14)*(v-mn)/((mx-mn)||1);
+  let p='';for(let i=0;i<n;i++)p+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(pw[i]).toFixed(1);
+  const lab=d.fr?[0,n>>1,n-1].map(i=>`<text x="${X(i)}" y="${H-8}" text-anchor="${i?i===n-1?'end':'middle':'start'}" font-size="12" fill="currentColor">${d.unit?d.fr[i].toFixed(0)+' '+d.unit:(d.fr[i]>1e5?d.fr[i]/1e6:d.fr[i]).toFixed(2)}</text>`).join(''):'';
+  s.innerHTML=`<g style="color:var(--dim)">${lab}</g><line x1="${pad}" x2="${W-8}" y1="${Y(d.med)}" y2="${Y(d.med)}" stroke="var(--dim)" stroke-dasharray="4 4"/><path d="${p}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+d.peaks.slice(0,6).map(k=>`<circle cx="${X(k.at)}" cy="${Y(pw[k.at])}" r="5" fill="#1b9e5a"/><text x="${Math.min(W-60,X(k.at)+8)}" y="${Math.max(14,Y(pw[k.at])-6)}" font-size="13" fill="var(--ink)">${k.sigma}σ ${k.kind==='hydrogen'?'H':k.kind==="narrow"?"NB":''}</text>`).join('')}
+function drawWow(){const s=$('wow'),W=s.clientWidth||600,H=s.clientHeight||240,v=wowData.values,n=v.length,bw=(W-20)/n,mx=Math.max(...v);
+  s.innerHTML=v.map((x,i)=>`<rect x="${10+i*bw+4}" y="${H-24-(H-50)*x/mx}" width="${bw-8}" height="${(H-50)*x/mx}" fill="var(--ink)"/><text x="${10+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--ink)">${x}</text>`).join('')}
+const ro=new ResizeObserver(()=>{if(specData&&!$('specBox').hidden)drawSpec();if(wowData&&!$('wowBox').hidden)drawWow()});ro.observe(document.body);
+
+// ---------- daily log ----------
+const KEY='sigdec-log-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}};
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function drawLog(){const L=load();$('log').innerHTML=L.length?L.slice(-30).reverse().map(e=>`<tr><td>${esc(e.d)}</td><td>${esc(e.t)}</td><td class="r">${esc(e.s)}%</td></tr>`).join(''):'<tr><td colspan="3" class="small">Abhi koi entry nahi. Analyze karke "save" dabao.</td></tr>'}
+function saveLog(){if(!last)return;const v=last.r.verdict;const L=load();L.push({d:today(),t:(v.title==='Message mila'?v.text:v.title).slice(0,80),s:v.surity});try{localStorage.setItem(KEY,JSON.stringify(L.slice(-365)))}catch{};drawLog();$('save').textContent='Save ho gaya';setTimeout(()=>$('save').textContent='Aaj ke log me save karo',1500)}
+$('save').onclick=()=>saveLog();
+drawLog();
+
+// ---------- galaxy scan ----------
+const SK='sigdec-scan-v1';
+const loadScan=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch{return[]}};
+function addScan(hi,r){const L=loadScan().filter(x=>!(x.date===hi.date&&x.l===hi.l));L.push({l:hi.l,b:hi.b,date:hi.date,peaks:hi.peaks.map(p=>({v:p.v,arm:p.arm,d:p.dist&&p.dist.d?p.dist.d:[],s:p.sigma})),nb:hi.spikes.length});try{localStorage.setItem(SK,JSON.stringify(L.slice(-500)))}catch{};drawScan()}
+const ARMC={'Local (Orion) arm':'#1b9e5a','Perseus arm':'#2b6cb0','Outer arm':'#c05621'};
+function drawScan(){const L=loadScan().sort((a,b)=>a.l-b.l);$('scanBand').hidden=!L.length;if(!L.length)return;
+ $('scanT').innerHTML=L.map(x=>`<tr><td>${esc(x.l)}</td><td>${x.peaks.map(p=>esc(p.v+' ('+(p.arm||'?')+(p.d.length?', ~'+p.d.join('/')+' kpc':'')+')')).join('<br>')}</td><td>${x.nb?'<b>'+x.nb+' spike</b>':'Kuch nahi'}</td><td>${esc((x.date||'').replace('T',' ').slice(0,16))}</td></tr>`).join('');
+ const s=$('lv'),W=s.clientWidth||600,H=s.clientHeight||300,pl=44,pb=34;const ls=L.map(x=>x.l),l0=Math.min(...ls)-10,l1=Math.max(...ls)+10;const X=l=>pl+(W-pl-10)*(l-l0)/((l1-l0)||1),Y=v=>10+(H-pb-10)*(40-v)/160;
+ let g='';for(let v=40;v>=-120;v-=40)g+=`<line x1="${pl}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--dim)">${v}</text>`;
+ [...new Set(ls)].forEach(l=>g+=`<text x="${X(l)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--dim)">${l}°</text>`);
+ L.forEach(x=>x.peaks.forEach(p=>g+=`<circle cx="${X(x.l)}" cy="${Y(Math.max(-120,Math.min(40,p.v)))}" r="${Math.min(9,3+p.s/12)}" fill="${ARMC[p.arm]||'var(--ink)'}"/>`));
+ const lg=Object.entries(ARMC).map(([k,c],i)=>`<circle cx="${pl+8+i*92}" cy="16" r="5" fill="${c}"/><text x="${pl+16+i*92}" y="20" font-size="12" fill="var(--ink)">${k.split(' ')[0]}</text>`).join('');
+ s.innerHTML=g+lg+`<text x="12" y="${H/2}" transform="rotate(-90 12 ${H/2})" text-anchor="middle" font-size="12" fill="var(--dim)">km/s</text>`}
+$('scanClear').onclick=()=>{try{localStorage.removeItem(SK)}catch{};drawScan()};
+new ResizeObserver(()=>{if(!$('scanBand').hidden)drawScan()}).observe($('scanBand'));
+drawScan();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal hunter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f1f1f1);--dim:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#e3e3e3,#2a2a2a);--mint:#b8f5d0;--card:light-dark(#f6f6f4,#151515);--red:#e5383b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,46px)}h2{font-size:24px;margin-bottom:12px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--dim)}
+.hero{background:var(--mint);color:#0b0b0b}
+.hero.alert{background:var(--red);color:#fff}
+.hg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;max-width:1240px;margin:0 auto}
+.big{font:700 clamp(64px,15vw,140px)/.9 "Space Grotesk",sans-serif}.big small{font-size:.35em}
+.vt{font:700 clamp(20px,3vw,30px)/1.2 "Space Grotesk",sans-serif;margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.st b{display:block;font:700 28px "Space Grotesk",sans-serif}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--dim)}td.r{text-align:right;white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600;border:1px solid var(--line)}
+.pill.c{background:var(--red);color:#fff;border-color:var(--red)}.pill.ok{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+@media(max-width:600px){.hg{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l)": ";color:var(--dim)}}
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <div class="hg band" style="padding-inline:0">
+    <div><div class="big" id="sur">–<small>%</small></div><div style="font-weight:700" id="lab">Surity</div></div>
+    <div>
+      <div class="small" style="color:inherit;opacity:.8" id="when">Abhi tak koi run nahi hua</div>
+      <div class="vt" id="verdict">Pehla automatic run aane ka intezaar hai</div>
+      <div id="what" style="font-size:15px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h1 style="margin-bottom:6px">Signal hunter</h1>
+  <p class="small">Har din GitHub apne aap Breakthrough Listen (Green Bank Telescope) ka asli SETI data padhta hai, narrowband signal dhoondhta hai, insaani interference hatata hai, aur ON/OFF cadence test chalata hai. Koi candidate mila toh tumhe email aata hai.</p>
+  <div class="stats" id="stats"></div>
+  <p style="margin-top:16px"><a class="btn" href="decoder/">Decoder kholo (Human-code + Alien/maths)</a></p>
+</section>
+
+<section class="band">
+  <h2>Aaj ke sabse ooche hits</h2>
+  <table class="stack"><thead><tr><th>Freq (MHz)</th><th>SNR</th><th>Drift (Hz/s)</th><th>Faisla</th><th class="r">Surity</th></tr></thead><tbody id="hits"></tbody></table>
+</section>
+
+<section class="band">
+  <h2>Saare din</h2>
+  <table class="stack"><thead><tr><th>Din</th><th>Taara</th><th>MHz</th><th>Hits</th><th>Faisla</th><th class="r">Surity</th></tr></thead><tbody id="runs"></tbody></table>
+</section>
+
+<section class="band">
+  <h2>Surity ka matlab</h2>
+  <ul>
+    <li><b>0–10%:</b> Insaani signal (GPS, satellite, mobile, ya Earth ke saath ruka hua signal) ya OFF scan me bhi mila.</li>
+    <li><b>10–40%:</b> Signal mila, lekin sirf ek scan me. Shayad noise ya chalta-phirta interference.</li>
+    <li><b>80–95%:</b> Teeno ON scans me mila aur kisi OFF scan me nahi. Professional SETI isi ko "candidate" kehti hai. Iske baad bhi zyada tar insaani nikalte hain, isliye ek insaan ko check karna padta hai.</li>
+  </ul>
+  <p class="small">Data: Breakthrough Listen Open Data Archive (UC Berkeley). Ye ek personal citizen-science project hai.</p>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={'candidate':['CANDIDATE','c'],'rfi-band':['Insaani band',''],'zero-drift':['Ruka hua = insaani',''],'in-off':['OFF me bhi = insaani',''],'rfi-dense':['Interference wala band',''],'not-repeated':['Sirf ek scan me','']};
+fetch('data/runs.json?'+Date.now()).then(r=>r.json()).then(R=>{
+  if(!R.length)return;
+  const L=R[R.length-1];
+  $('sur').innerHTML=esc(L.surity)+'<small>%</small>';
+  $('lab').textContent=L.candidates?'Candidate!':L.surity>=40?'Dekhne layak':'Koi message nahi';
+  $('when').textContent='Aakhri run: '+L.date;
+  $('verdict').textContent=L.verdict;
+  $('what').textContent=`Taara ${L.target} · ${L.mhz} MHz scan · ${L.hits} hits · progress ${L.progress} coarse channels`;
+  if(L.candidates)$('hero').classList.add('alert');
+  const tot=R.reduce((a,r)=>({mhz:a.mhz+r.mhz,hits:a.hits+r.hits,cand:a.cand+r.candidates,days:a.days+1}),{mhz:0,hits:0,cand:0,days:0});
+  const stars=new Set(R.map(r=>r.target)).size;
+  $('stats').innerHTML=[['Din chala',tot.days],['Taare',stars],['MHz scan kiye',tot.mhz.toFixed(0)],['Kul hits',tot.hits],['Candidates',tot.cand]].map(([k,v])=>`<div class="st"><b>${esc(v)}</b><span class="small">${esc(k)}</span></div>`).join('');
+  $('hits').innerHTML=(L.top||[]).length?L.top.map(h=>{const s=ST[h.status]||[h.status,''];return `<tr><td data-l="Freq">${esc(h.freq_mhz)}</td><td data-l="SNR">${esc(h.snr)}</td><td data-l="Drift">${esc(h.drift)}</td><td data-l="Faisla"><span class="pill ${s[1]}">${esc(s[0])}</span> <span class="small">${esc(h.why||'')}</span></td><td class="r" data-l="Surity">${esc(h.surity)}%</td></tr>`}).join(''):'<tr><td colspan="5" class="small">Is run me 10σ se upar koi signal nahi mila.</td></tr>';
+  $('runs').innerHTML=R.slice().reverse().map(r=>`<tr><td data-l="Din">${esc(r.date.slice(0,10))}</td><td data-l="Taara">${esc(r.target)}</td><td data-l="MHz">${esc(r.mhz)}</td><td data-l="Hits">${esc(r.hits)}</td><td data-l="Faisla"><span class="pill ${r.candidates?'c':'ok'}">${esc(r.verdict)}</span></td><td class="r" data-l="Surity">${esc(r.surity)}%</td></tr>`).join('');
+}).catch(()=>{$('verdict').textContent='Results file abhi nahi mili';});
+}
+</script>
+</body>
+</html>

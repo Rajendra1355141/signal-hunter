@@ -1,0 +1,24 @@
+name: Build decoder language data
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["tools/**", "docs/decoder/engine.js"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tools/build_ngrams.py
+      - run: node tools/test_engine.js
+      - run: |
+          git config user.name "signal-hunter-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/decoder/ngrams.json
+          git diff --cached --quiet || git commit -m "Build decoder language data"
+          git pull --rebase --autostash || true
+          git push
