@@ -1734,5 +1734,722 @@
   "seconds": 514,
   "message": null,
   "decoded": 0
+ },
+ {
+  "date": "2026-12-14 14:56 UTC",
+  "target": "HIP28614",
+  "obs_utc": "Sat, 10 Sep 2016 13:08:48 GMT",
+  "ra": 90.5957375,
+  "dec": 9.6469422222,
+  "chunks": 127,
+  "mhz": 372.1,
+  "progress": "127/308",
+  "hits": 1147,
+  "candidates": 15,
+  "surity": 95,
+  "verdict": "Candidate: passed the ON/OFF test",
+  "top": [
+   {
+    "freq_mhz": 1469.994793,
+    "snr": 95.8,
+    "drift": -0.153,
+    "chunk": 155,
+    "bits": "000000000111111111100000000000000011110000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      95.8
+     ],
+     [
+      "OFF",
+      4.2
+     ],
+     [
+      "ON",
+      139.8
+     ],
+     [
+      "OFF",
+      5.8
+     ],
+     [
+      "ON",
+      122.8
+     ],
+     [
+      "OFF",
+      5.8
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 95,
+    "decode": {
+     "payload": "000000000111111111100000000000000011110000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1462.497666,
+    "snr": 87.9,
+    "drift": -0.306,
+    "chunk": 158,
+    "bits": "110111001000000010000000000000001000000000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      87.9
+     ],
+     [
+      "OFF",
+      3.0
+     ],
+     [
+      "ON",
+      70.7
+     ],
+     [
+      "OFF",
+      2.7
+     ],
+     [
+      "ON",
+      59.9
+     ],
+     [
+      "OFF",
+      3.4
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 95,
+    "decode": {
+     "payload": "110111001000000010000000000000001000000000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1426.618927,
+    "snr": 119.1,
+    "drift": -1.684,
+    "chunk": 170,
+    "bits": "111111000000000010101111011010010000111100110101",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      119.1
+     ],
+     [
+      "OFF",
+      2.7
+     ],
+     [
+      "ON",
+      123.4
+     ],
+     [
+      "OFF",
+      3.3
+     ],
+     [
+      "ON",
+      113.0
+     ],
+     [
+      "OFF",
+      4.0
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 95,
+    "decode": {
+     "payload": "111111000000000010101111011010010000111100110101",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1399.998869,
+    "snr": 366.4,
+    "drift": 4.133,
+    "chunk": 179,
+    "bits": "000000000000000100011010110101101000000000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      366.4
+     ],
+     [
+      "OFF",
+      4.3
+     ],
+     [
+      "ON",
+      313.8
+     ],
+     [
+      "OFF",
+      2.7
+     ],
+     [
+      "ON",
+      518.5
+     ],
+     [
+      "OFF",
+      3.9
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 95,
+    "decode": {
+     "payload": "000000000000000100011010110101101000000000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1449.798603,
+    "snr": 35.1,
+    "drift": -2.296,
+    "chunk": 162,
+    "bits": "000000000000001010101011101111011000000000000010",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      35.1
+     ],
+     [
+      "OFF",
+      3.7
+     ],
+     [
+      "ON",
+      19.6
+     ],
+     [
+      "OFF",
+      4.0
+     ],
+     [
+      "ON",
+      42.9
+     ],
+     [
+      "OFF",
+      4.3
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 92,
+    "decode": {
+     "payload": "000000000000001010101011101111011000000000000010",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1400.004524,
+    "snr": 35.3,
+    "drift": -2.296,
+    "chunk": 179,
+    "bits": "000000001000000001100001010010010010000111000100",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      35.3
+     ],
+     [
+      "OFF",
+      3.5
+     ],
+     [
+      "ON",
+      29.5
+     ],
+     [
+      "OFF",
+      4.6
+     ],
+     [
+      "ON",
+      338.9
+     ],
+     [
+      "OFF",
+      3.0
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 92,
+    "decode": {
+     "payload": "000000001000000001100001010010010010000111000100",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1400.004893,
+    "snr": 32.4,
+    "drift": -2.755,
+    "chunk": 179,
+    "bits": "000000000000001001110100100000110000101100110010",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      32.4
+     ],
+     [
+      "OFF",
+      3.8
+     ],
+     [
+      "ON",
+      29.7
+     ],
+     [
+      "OFF",
+      3.3
+     ],
+     [
+      "ON",
+      341.8
+     ],
+     [
+      "OFF",
+      2.4
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 91,
+    "decode": {
+     "payload": "000000000000001001110100100000110000101100110010",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1399.995044,
+    "snr": 25.8,
+    "drift": -0.153,
+    "chunk": 179,
+    "bits": "000000000111111111100000000000000011110000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      25.8
+     ],
+     [
+      "OFF",
+      4.1
+     ],
+     [
+      "ON",
+      38.3
+     ],
+     [
+      "OFF",
+      2.9
+     ],
+     [
+      "ON",
+      33.1
+     ],
+     [
+      "OFF",
+      5.9
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 87,
+    "decode": {
+     "payload": "000000000111111111100000000000000011110000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1483.5292,
+    "snr": 22.6,
+    "drift": -0.153,
+    "chunk": 151,
+    "bits": "000000011110000011101011100111111001101101101111",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      22.6
+     ],
+     [
+      "OFF",
+      3.9
+     ],
+     [
+      "ON",
+      18.6
+     ],
+     [
+      "OFF",
+      4.1
+     ],
+     [
+      "ON",
+      49.2
+     ],
+     [
+      "OFF",
+      3.0
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 86,
+    "decode": {
+     "payload": "000000011110000011101011100111111001101101101111",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1469.994362,
+    "snr": 20.7,
+    "drift": 1.531,
+    "chunk": 155,
+    "bits": "000000000000001010000000000000000100101000110011",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      20.7
+     ],
+     [
+      "OFF",
+      3.1
+     ],
+     [
+      "ON",
+      55.0
+     ],
+     [
+      "OFF",
+      3.0
+     ],
+     [
+      "ON",
+      14.7
+     ],
+     [
+      "OFF",
+      4.2
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 85,
+    "decode": {
+     "payload": "000000000000001010000000000000000100101000110011",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1649.994154,
+    "snr": 19.1,
+    "drift": -0.153,
+    "chunk": 94,
+    "bits": "000000000111101111100000000000000011110000000100",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      19.1
+     ],
+     [
+      "OFF",
+      2.8
+     ],
+     [
+      "ON",
+      17.4
+     ],
+     [
+      "OFF",
+      4.3
+     ],
+     [
+      "ON",
+      12.1
+     ],
+     [
+      "OFF",
+      3.8
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 84,
+    "decode": {
+     "payload": "000000000111101111100000000000000011110000000100",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1409.995009,
+    "snr": 18.6,
+    "drift": -0.153,
+    "chunk": 176,
+    "bits": "000000000110101111100000000000000011110000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      18.6
+     ],
+     [
+      "OFF",
+      3.9
+     ],
+     [
+      "ON",
+      27.3
+     ],
+     [
+      "OFF",
+      3.0
+     ],
+     [
+      "ON",
+      20.3
+     ],
+     [
+      "OFF",
+      4.4
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 84,
+    "decode": {
+     "payload": "000000000110101111100000000000000011110000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1449.997628,
+    "snr": 16.7,
+    "drift": 0.153,
+    "chunk": 162,
+    "bits": "000000000111111111000001000000001100000100000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      16.7
+     ],
+     [
+      "OFF",
+      4.1
+     ],
+     [
+      "ON",
+      14.9
+     ],
+     [
+      "OFF",
+      3.3
+     ],
+     [
+      "ON",
+      12.7
+     ],
+     [
+      "OFF",
+      3.7
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 83,
+    "decode": {
+     "payload": "000000000111111111000001000000001100000100000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1474.997646,
+    "snr": 15.3,
+    "drift": -0.306,
+    "chunk": 154,
+    "bits": "100111110000000010000000000000001000010000000100",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      15.3
+     ],
+     [
+      "OFF",
+      3.7
+     ],
+     [
+      "ON",
+      14.5
+     ],
+     [
+      "OFF",
+      3.1
+     ],
+     [
+      "ON",
+      11.6
+     ],
+     [
+      "OFF",
+      2.9
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 82,
+    "decode": {
+     "payload": "100111110000000010000000000000001000010000000100",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1443.151407,
+    "snr": 12.7,
+    "drift": -1.531,
+    "chunk": 164,
+    "bits": "000000000000001010000000000000001001110100010000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      12.7
+     ],
+     [
+      "OFF",
+      3.8
+     ],
+     [
+      "ON",
+      11.6
+     ],
+     [
+      "OFF",
+      5.4
+     ],
+     [
+      "ON",
+      6.7
+     ],
+     [
+      "OFF",
+      5.3
+     ]
+    ],
+    "status": "candidate",
+    "why": "In all 3 ON scans, none of the OFF scans",
+    "surity": 81,
+    "decode": {
+     "payload": "000000000000001010000000000000001001110100010000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   }
+  ],
+  "files": [
+   "spliced_blc0001020304050607_guppi_57641_45928_HIP28614_0009.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_35694_HIP24116_0010.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_46630_HIP28614_0011.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_36373_HIP24284_0012.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_47328_HIP28614_0013.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_37048_HIP24301_0014.gpuspec.0000.h5"
+  ],
+  "seconds": 1612,
+  "message": null,
+  "decoded": 101
  }
 ]
