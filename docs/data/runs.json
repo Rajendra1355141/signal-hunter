@@ -3168,5 +3168,197 @@
   "seconds": 1751,
   "message": null,
   "decoded": 34
+ },
+ {
+  "date": "2026-12-16 11:54 UTC",
+  "target": "HIP28614",
+  "obs_utc": "Sat, 10 Sep 2016 13:08:48 GMT",
+  "ra": 90.5957375,
+  "dec": 9.6469422222,
+  "chunks": 80,
+  "mhz": 234.4,
+  "progress": "308/308",
+  "hits": 966,
+  "candidates": 0,
+  "surity": 10,
+  "verdict": "Only human interference / noise",
+  "top": [
+   {
+    "freq_mhz": 1250.009151,
+    "snr": 576.6,
+    "drift": -0.0,
+    "chunk": 230,
+    "bits": "0000010010000011",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1250.008777,
+    "snr": 444.9,
+    "drift": -0.0,
+    "chunk": 230,
+    "bits": "1000110001010110",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1249.981698,
+    "snr": 423.5,
+    "drift": -0.0,
+    "chunk": 230,
+    "bits": "0000010000000000",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1250.006466,
+    "snr": 195.5,
+    "drift": -0.0,
+    "chunk": 230,
+    "bits": "0001011111111100",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1250.000001,
+    "snr": 125.5,
+    "drift": -0.0,
+    "chunk": 230,
+    "bits": "0011000001101101",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1249.798014,
+    "snr": 94.2,
+    "drift": -0.0,
+    "chunk": 230,
+    "bits": "1101111110100000",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1250.008022,
+    "snr": 76.8,
+    "drift": 4.133,
+    "chunk": 230,
+    "bits": "0000000000100001",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1250.009757,
+    "snr": 72.2,
+    "drift": -4.133,
+    "chunk": 230,
+    "bits": "0000000010000100",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1250.010286,
+    "snr": 53.1,
+    "drift": -4.133,
+    "chunk": 230,
+    "bits": "0000000000000001",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1249.983151,
+    "snr": 45.9,
+    "drift": -0.0,
+    "chunk": 230,
+    "bits": "1010000100110010",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1249.980602,
+    "snr": 40.4,
+    "drift": 3.98,
+    "chunk": 230,
+    "bits": "0000000000000001",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1250.012076,
+    "snr": 40.1,
+    "drift": -0.306,
+    "chunk": 230,
+    "bits": "0000001000110101",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1249.982698,
+    "snr": 39.2,
+    "drift": -3.674,
+    "chunk": 230,
+    "bits": "0000000000000001",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1250.005907,
+    "snr": 37.2,
+    "drift": 3.827,
+    "chunk": 230,
+    "bits": "0000000011000000",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1250.001552,
+    "snr": 33.7,
+    "drift": -0.0,
+    "chunk": 230,
+    "bits": "1011011101010000",
+    "comb": [],
+    "status": "rfi-band",
+    "why": "radar/GNSS",
+    "surity": 10
+   }
+  ],
+  "files": [
+   "spliced_blc0001020304050607_guppi_57641_45928_HIP28614_0009.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_35694_HIP24116_0010.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_46630_HIP28614_0011.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_36373_HIP24284_0012.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_47328_HIP28614_0013.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57641_37048_HIP24301_0014.gpuspec.0000.h5"
+  ],
+  "seconds": 352,
+  "message": null,
+  "decoded": 0
  }
 ]
