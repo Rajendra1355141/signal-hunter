@@ -4209,5 +4209,353 @@
   "seconds": 1521,
   "message": null,
   "decoded": 5
+ },
+ {
+  "date": "2026-12-19 05:37 UTC",
+  "target": "HIP83020",
+  "obs_utc": "Sun, 09 Oct 2016 20:49:34 GMT",
+  "ra": 254.4703375,
+  "dec": 47.3677944444,
+  "chunks": 130,
+  "mhz": 380.9,
+  "progress": "308/308",
+  "hits": 1030,
+  "candidates": 0,
+  "surity": 10,
+  "verdict": "Only human interference / noise",
+  "top": [
+   {
+    "freq_mhz": 1393.439289,
+    "snr": 110.9,
+    "drift": 0.918,
+    "chunk": 181,
+    "bits": "1111111101000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      110.9
+     ],
+     [
+      "OFF",
+      25.1
+     ],
+     [
+      "ON",
+      107.9
+     ],
+     [
+      "OFF",
+      130.2
+     ],
+     [
+      "ON",
+      729.2
+     ],
+     [
+      "OFF",
+      108.1
+     ]
+    ],
+    "status": "in-off",
+    "why": "Also seen when pointing away = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1385.992991,
+    "snr": 26.3,
+    "drift": -0.0,
+    "chunk": 184,
+    "bits": "0000001111000000",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Not moving with the sky = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1380.0,
+    "snr": 61.8,
+    "drift": -0.0,
+    "chunk": 186,
+    "bits": "0111011101110101",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Not moving with the sky = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1379.998441,
+    "snr": 32.8,
+    "drift": -0.0,
+    "chunk": 186,
+    "bits": "0101001011101011",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Not moving with the sky = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1379.279788,
+    "snr": 29.2,
+    "drift": -0.0,
+    "chunk": 186,
+    "bits": "0000101010000000",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Not moving with the sky = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1375.08096,
+    "snr": 180.7,
+    "drift": -0.0,
+    "chunk": 188,
+    "bits": "0011000000000100",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Not moving with the sky = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1374.969685,
+    "snr": 174.1,
+    "drift": -0.0,
+    "chunk": 188,
+    "bits": "0000111110000000",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Not moving with the sky = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1374.997739,
+    "snr": 114.7,
+    "drift": -0.306,
+    "chunk": 188,
+    "bits": "1000100001000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      114.7
+     ],
+     [
+      "OFF",
+      111.7
+     ],
+     [
+      "ON",
+      119.8
+     ],
+     [
+      "OFF",
+      80.6
+     ],
+     [
+      "ON",
+      19.3
+     ],
+     [
+      "OFF",
+      36.1
+     ]
+    ],
+    "status": "in-off",
+    "why": "Also seen when pointing away = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1374.921944,
+    "snr": 57.9,
+    "drift": -0.0,
+    "chunk": 188,
+    "bits": "0000110100011011",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Not moving with the sky = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1375.080306,
+    "snr": 47.0,
+    "drift": 2.755,
+    "chunk": 188,
+    "bits": "0000000000000100",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      47.0
+     ],
+     [
+      "OFF",
+      100.6
+     ],
+     [
+      "ON",
+      17.0
+     ],
+     [
+      "OFF",
+      2.5
+     ],
+     [
+      "ON",
+      1.9
+     ],
+     [
+      "OFF",
+      3.3
+     ]
+    ],
+    "status": "in-off",
+    "why": "Also seen when pointing away = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1375.080016,
+    "snr": 45.3,
+    "drift": 3.98,
+    "chunk": 188,
+    "bits": "0000000000000100",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      45.3
+     ],
+     [
+      "OFF",
+      100.6
+     ],
+     [
+      "ON",
+      2.4
+     ],
+     [
+      "OFF",
+      2.9
+     ],
+     [
+      "ON",
+      1.8
+     ],
+     [
+      "OFF",
+      1.9
+     ]
+    ],
+    "status": "in-off",
+    "why": "Also seen when pointing away = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1375.081832,
+    "snr": 45.2,
+    "drift": -3.674,
+    "chunk": 188,
+    "bits": "0000000000000100",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      45.2
+     ],
+     [
+      "OFF",
+      100.6
+     ],
+     [
+      "ON",
+      5.4
+     ],
+     [
+      "OFF",
+      2.6
+     ],
+     [
+      "ON",
+      6.2
+     ],
+     [
+      "OFF",
+      2.9
+     ]
+    ],
+    "status": "in-off",
+    "why": "Also seen when pointing away = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1374.970115,
+    "snr": 30.7,
+    "drift": -3.367,
+    "chunk": 188,
+    "bits": "0000000100000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      30.7
+     ],
+     [
+      "OFF",
+      16.9
+     ],
+     [
+      "ON",
+      3.4
+     ],
+     [
+      "OFF",
+      2.6
+     ],
+     [
+      "ON",
+      10.5
+     ],
+     [
+      "OFF",
+      3.7
+     ]
+    ],
+    "status": "in-off",
+    "why": "Also seen when pointing away = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1375.133615,
+    "snr": 30.3,
+    "drift": -0.0,
+    "chunk": 188,
+    "bits": "1001011000101111",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Not moving with the sky = human",
+    "surity": 10
+   },
+   {
+    "freq_mhz": 1375.090552,
+    "snr": 30.2,
+    "drift": -0.0,
+    "chunk": 188,
+    "bits": "1010000110010001",
+    "comb": [],
+    "status": "zero-drift",
+    "why": "Not moving with the sky = human",
+    "surity": 10
+   }
+  ],
+  "files": [
+   "spliced_blc0001020304050607_guppi_57670_74250_HIP83020_0002.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57670_74613_HIP81959_0003.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57670_74975_HIP83020_0004.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57670_75331_HIP82092_0005.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57670_71761_HIP83020_0009.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57670_72136_HIP81895_0010.gpuspec.0000.h5"
+  ],
+  "seconds": 591,
+  "message": null,
+  "decoded": 0
  }
 ]
