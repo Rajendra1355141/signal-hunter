@@ -7035,5 +7035,722 @@
   "seconds": 1106,
   "message": null,
   "decoded": 0
+ },
+ {
+  "date": "2026-12-26 06:39 UTC",
+  "target": "HIP86340",
+  "obs_utc": "Fri, 18 Nov 2016 20:26:19 GMT",
+  "ra": 264.6398833333,
+  "dec": 71.3333263889,
+  "chunks": 78,
+  "mhz": 228.5,
+  "progress": "78/308",
+  "hits": 860,
+  "candidates": 0,
+  "surity": 30,
+  "verdict": "Only human interference / noise",
+  "top": [
+   {
+    "freq_mhz": 1703.810331,
+    "snr": 166.1,
+    "drift": -0.306,
+    "chunk": 75,
+    "bits": "0000100000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      166.1
+     ],
+     [
+      "OFF",
+      3.6
+     ],
+     [
+      "ON",
+      4.0
+     ],
+     [
+      "OFF",
+      3.6
+     ],
+     [
+      "ON",
+      3.0
+     ],
+     [
+      "OFF",
+      3.6
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 30,
+    "decode": {
+     "payload": "0000100000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1703.809222,
+    "snr": 128.3,
+    "drift": 2.143,
+    "chunk": 75,
+    "bits": "0000100000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      128.3
+     ],
+     [
+      "OFF",
+      3.6
+     ],
+     [
+      "ON",
+      4.0
+     ],
+     [
+      "OFF",
+      4.1
+     ],
+     [
+      "ON",
+      3.6
+     ],
+     [
+      "OFF",
+      5.1
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 30,
+    "decode": {
+     "payload": "0000100000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1697.437858,
+    "snr": 20.7,
+    "drift": -3.52,
+    "chunk": 78,
+    "bits": "0011000000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      20.7
+     ],
+     [
+      "OFF",
+      4.3
+     ],
+     [
+      "ON",
+      3.6
+     ],
+     [
+      "OFF",
+      3.7
+     ],
+     [
+      "ON",
+      4.7
+     ],
+     [
+      "OFF",
+      4.5
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 30,
+    "decode": {
+     "payload": "0011000000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1694.494067,
+    "snr": 36.6,
+    "drift": -2.755,
+    "chunk": 79,
+    "bits": "0000000000000010",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      36.6
+     ],
+     [
+      "OFF",
+      4.1
+     ],
+     [
+      "ON",
+      3.6
+     ],
+     [
+      "OFF",
+      5.4
+     ],
+     [
+      "ON",
+      2.5
+     ],
+     [
+      "OFF",
+      3.6
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 30,
+    "decode": {
+     "payload": "0000000000000010",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1694.492659,
+    "snr": 34.6,
+    "drift": 2.755,
+    "chunk": 79,
+    "bits": "0000000000000010",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      34.6
+     ],
+     [
+      "OFF",
+      3.6
+     ],
+     [
+      "ON",
+      5.0
+     ],
+     [
+      "OFF",
+      4.2
+     ],
+     [
+      "ON",
+      3.7
+     ],
+     [
+      "OFF",
+      3.5
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 30,
+    "decode": {
+     "payload": "0000000000000010",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1694.49438,
+    "snr": 33.2,
+    "drift": -3.98,
+    "chunk": 79,
+    "bits": "0000000000000010",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      33.2
+     ],
+     [
+      "OFF",
+      4.1
+     ],
+     [
+      "ON",
+      3.6
+     ],
+     [
+      "OFF",
+      3.5
+     ],
+     [
+      "ON",
+      2.7
+     ],
+     [
+      "OFF",
+      4.9
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 30,
+    "decode": {
+     "payload": "0000000000000010",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1646.659618,
+    "snr": 384.6,
+    "drift": -0.153,
+    "chunk": 95,
+    "bits": "0001000000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      384.6
+     ],
+     [
+      "OFF",
+      3.5
+     ],
+     [
+      "ON",
+      3.4
+     ],
+     [
+      "OFF",
+      2.5
+     ],
+     [
+      "ON",
+      4.1
+     ],
+     [
+      "OFF",
+      3.0
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 30,
+    "decode": {
+     "payload": "0001000000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1694.458662,
+    "snr": 14.8,
+    "drift": 0.153,
+    "chunk": 79,
+    "bits": "1001110000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      14.8
+     ],
+     [
+      "OFF",
+      3.9
+     ],
+     [
+      "ON",
+      3.3
+     ],
+     [
+      "OFF",
+      4.0
+     ],
+     [
+      "ON",
+      3.8
+     ],
+     [
+      "OFF",
+      3.4
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 24,
+    "decode": {
+     "payload": "1001110000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1705.139534,
+    "snr": 13.6,
+    "drift": 0.918,
+    "chunk": 75,
+    "bits": "0000100000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      13.6
+     ],
+     [
+      "OFF",
+      2.5
+     ],
+     [
+      "ON",
+      3.2
+     ],
+     [
+      "OFF",
+      3.4
+     ],
+     [
+      "ON",
+      4.2
+     ],
+     [
+      "OFF",
+      2.9
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 22,
+    "decode": {
+     "payload": "0000100000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1695.318656,
+    "snr": 13.9,
+    "drift": -2.296,
+    "chunk": 78,
+    "bits": "0001100000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      13.9
+     ],
+     [
+      "OFF",
+      2.3
+     ],
+     [
+      "ON",
+      4.1
+     ],
+     [
+      "OFF",
+      2.8
+     ],
+     [
+      "ON",
+      4.5
+     ],
+     [
+      "OFF",
+      3.8
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 22,
+    "decode": {
+     "payload": "0001100000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1695.320182,
+    "snr": 12.0,
+    "drift": -3.52,
+    "chunk": 78,
+    "bits": "0001000000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      12.0
+     ],
+     [
+      "OFF",
+      4.0
+     ],
+     [
+      "ON",
+      3.6
+     ],
+     [
+      "OFF",
+      3.5
+     ],
+     [
+      "ON",
+      4.5
+     ],
+     [
+      "OFF",
+      4.3
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 19,
+    "decode": {
+     "payload": "0001000000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1695.321953,
+    "snr": 11.9,
+    "drift": -3.674,
+    "chunk": 78,
+    "bits": "0011000000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      11.9
+     ],
+     [
+      "OFF",
+      3.3
+     ],
+     [
+      "ON",
+      4.1
+     ],
+     [
+      "OFF",
+      3.4
+     ],
+     [
+      "ON",
+      3.5
+     ],
+     [
+      "OFF",
+      2.2
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 18,
+    "decode": {
+     "payload": "0011000000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1705.140347,
+    "snr": 10.9,
+    "drift": -3.98,
+    "chunk": 75,
+    "bits": "0000100000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      10.9
+     ],
+     [
+      "OFF",
+      3.4
+     ],
+     [
+      "ON",
+      3.8
+     ],
+     [
+      "OFF",
+      3.4
+     ],
+     [
+      "ON",
+      2.9
+     ],
+     [
+      "OFF",
+      4.5
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 16,
+    "decode": {
+     "payload": "0000100000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1705.14083,
+    "snr": 10.6,
+    "drift": -1.99,
+    "chunk": 75,
+    "bits": "0000100000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      10.6
+     ],
+     [
+      "OFF",
+      3.3
+     ],
+     [
+      "ON",
+      3.5
+     ],
+     [
+      "OFF",
+      3.3
+     ],
+     [
+      "ON",
+      3.4
+     ],
+     [
+      "OFF",
+      3.5
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 16,
+    "decode": {
+     "payload": "0000100000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   },
+   {
+    "freq_mhz": 1697.397874,
+    "snr": 10.5,
+    "drift": -1.837,
+    "chunk": 78,
+    "bits": "0011000000000000",
+    "comb": [],
+    "cadence": [
+     [
+      "ON",
+      10.5
+     ],
+     [
+      "OFF",
+      3.6
+     ],
+     [
+      "ON",
+      3.2
+     ],
+     [
+      "OFF",
+      3.0
+     ],
+     [
+      "ON",
+      4.1
+     ],
+     [
+      "OFF",
+      3.9
+     ]
+    ],
+    "status": "not-repeated",
+    "why": "Seen in only one ON scan",
+    "surity": 16,
+    "decode": {
+     "payload": "0011000000000000",
+     "surity": 0,
+     "label": "Noise",
+     "branch": "\u2014",
+     "title": "No clear message",
+     "text": "Only noise or weak patterns so far.",
+     "path": []
+    }
+   }
+  ],
+  "files": [
+   "spliced_blc0001020304050607_guppi_57710_72905_HIP86340_0002.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57710_73243_HIP85509_0003.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57710_73580_HIP86340_0004.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57710_61174_HIP85699_0005.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57710_74240_HIP86340_0006.gpuspec.0000.h5",
+   "spliced_blc0001020304050607_guppi_57710_61848_HIP85699_0007.gpuspec.0000.h5"
+  ],
+  "seconds": 1670,
+  "message": null,
+  "decoded": 15
  }
 ]
